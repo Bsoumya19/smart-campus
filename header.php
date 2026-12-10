@@ -33,7 +33,8 @@ if (is_logged_in()) {
 
     <title><?= e($page_title) ?></title>
 
-    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="style.css">
+
 </head>
 
 <body>
