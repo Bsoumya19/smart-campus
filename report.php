@@ -1,4 +1,4 @@
-```<?php
+<?php
 require_once 'config.php';
 require_once 'functions.php';
 require_once 'location_intelligence.php';
@@ -52,10 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $location = trim($_POST['location'] ?? '');
     $event_date = $_POST['event_date'] ?? '';
 
-
-    // =====================================
     // VALIDATION
-    // =====================================
 
     if (!in_array($type, ['lost', 'found'], true)) {
         $errors[] = 'Invalid report type.';
@@ -81,10 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Select the date.';
     }
 
-
-    // =====================================
     // IMAGE UPLOAD
-    // =====================================
 
     $image_name = null;
 
@@ -104,7 +98,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
 
             $finfo = new finfo(FILEINFO_MIME_TYPE);
-
             $mime = $finfo->file($_FILES['photo']['tmp_name']);
 
             $allowed = [
@@ -126,10 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-
-    // =====================================
     // SAVE REPORT
-    // =====================================
 
     if (!$errors) {
 
@@ -150,7 +140,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             }
         }
-
 
         if (!$errors) {
 
@@ -175,28 +164,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $image_name
             );
 
-
             if (!$stmt->execute()) {
 
                 $errors[] = 'Could not submit your report.';
+                $stmt->close();
 
             } else {
 
                 $newItemId = $conn->insert_id;
-
                 $stmt->close();
 
-
-                // =====================================
-                // INSTANT SMART MATCHING ALERT SYSTEM
-                // =====================================
+                // SMART MATCHING ALERT SYSTEM
 
                 $oppositeType = ($type === 'lost')
                     ? 'found'
                     : 'lost';
-
-
-                // Find opposite-type reports
 
                 $matchQuery = $conn->prepare(
                     "SELECT id, user_id, title, category,
@@ -222,10 +204,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $matchResults = $matchQuery->get_result();
 
-
-                // =====================================
-                // MATCH ALERT DATABASE QUERY
-                // =====================================
+                // MATCH ALERT QUERY
 
                 $alertQuery = $conn->prepare(
                     "INSERT IGNORE INTO match_alerts
@@ -234,19 +213,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     VALUES (?, ?, ?, ?, ?)"
                 );
 
-
-                // =====================================
-                // CHECK EACH MATCHING ITEM
-                // =====================================
+                // CHECK MATCHING ITEMS
 
                 while ($candidate = $matchResults->fetch_assoc()) {
 
                     $score = 0;
 
-
-                    // =====================================
-                    // 1. ITEM NAME MATCHING
-                    // =====================================
+                    // ITEM NAME MATCHING
 
                     similar_text(
                         strtolower($title),
@@ -258,10 +231,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $score += $nameScore;
 
-
-                    // =====================================
-                    // 2. LOCATION INTELLIGENCE
-                    // =====================================
+                    // LOCATION INTELLIGENCE
 
                     $locationScore = calculateLocationScore(
                         $location,
@@ -270,10 +240,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $score += $locationScore;
 
-
-                    // =====================================
-                    // 3. TIME-BASED MATCHING
-                    // =====================================
+                    // TIME BASED MATCHING
 
                     $timeScore = 0;
 
@@ -290,29 +257,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         );
 
                         if ($daysDifference == 0) {
-
                             $timeScore = 15;
-
                         } elseif ($daysDifference <= 1) {
-
                             $timeScore = 14;
-
                         } elseif ($daysDifference <= 3) {
-
                             $timeScore = 12;
-
                         } elseif ($daysDifference <= 7) {
-
                             $timeScore = 9;
-
                         } elseif ($daysDifference <= 14) {
-
                             $timeScore = 5;
-
                         } elseif ($daysDifference <= 30) {
-
                             $timeScore = 2;
-
                         }
 
                     } catch (Exception $e) {
@@ -323,17 +278,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $score += $timeScore;
 
-
-                    // =====================================
-                    // 4. FINAL MATCH SCORE
-                    // =====================================
+                    // FINAL MATCH SCORE
 
                     $matchScore = min(100, round($score));
 
-
-                    // =====================================
-                    // 5. GENERATE INSTANT MATCH ALERTS
-                    // =====================================
+                    // GENERATE MATCH ALERTS
 
                     if ($matchScore >= 30) {
 
@@ -341,18 +290,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         $candidateUserId = (int)$candidate['user_id'];
 
-
-                        // =====================================
                         // ALERT FOR NEW REPORTING STUDENT
-                        // =====================================
 
                         $message = 'A possible matching item was found! Match Score: '
                             . $matchScore . '%';
 
                         $recipientId = $uid;
-
                         $reportId = $newItemId;
-
                         $matchedItemId = $candidateId;
 
                         $alertQuery->bind_param(
@@ -366,18 +310,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         $alertQuery->execute();
 
-
-                        // =====================================
                         // ALERT FOR PREVIOUS REPORTING STUDENT
-                        // =====================================
 
                         $message = 'A new report matches your item! Match Score: '
                             . $matchScore . '%';
 
                         $recipientId = $candidateUserId;
-
                         $reportId = $candidateId;
-
                         $matchedItemId = $newItemId;
 
                         $alertQuery->bind_param(
@@ -392,22 +331,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $alertQuery->execute();
 
                     }
-
                 }
 
-
-                // =====================================
-                // CLOSE DATABASE QUERIES
-                // =====================================
+                // CLOSE QUERIES
 
                 $alertQuery->close();
-
                 $matchQuery->close();
 
-
-                // =====================================
                 // SUCCESS MESSAGE
-                // =====================================
 
                 set_flash(
                     'Your item report has been submitted.'
@@ -416,7 +347,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirect('item.php?id=' . $newItemId);
 
             }
-
         }
     }
 }
@@ -433,9 +363,7 @@ require 'header.php';
 ?>
 
 
-<!-- =====================================
-     REPORT FORM
-===================================== -->
+<!-- REPORT FORM -->
 
 <div class="form-wrap wide">
 
@@ -447,7 +375,6 @@ require 'header.php';
 
         <h1>Report an item</h1>
 
-
         <?php foreach ($errors as $error): ?>
 
             <div class="alert error">
@@ -456,7 +383,6 @@ require 'header.php';
 
         <?php endforeach; ?>
 
-
         <form method="post" enctype="multipart/form-data">
 
             <input
@@ -464,7 +390,6 @@ require 'header.php';
                 name="csrf_token"
                 value="<?= e(csrf_token()) ?>"
             >
-
 
             <label>
                 Report type
@@ -489,7 +414,6 @@ require 'header.php';
 
             </label>
 
-
             <label>
                 Item name
 
@@ -502,7 +426,6 @@ require 'header.php';
                 >
 
             </label>
-
 
             <label>
                 Category
@@ -531,7 +454,6 @@ require 'header.php';
 
             </label>
 
-
             <label>
                 Description
 
@@ -544,7 +466,6 @@ require 'header.php';
                 ><?= e($_POST['description'] ?? '') ?></textarea>
 
             </label>
-
 
             <div class="grid two">
 
@@ -576,7 +497,6 @@ require 'header.php';
 
                 </label>
 
-
                 <label>
                     Date
 
@@ -592,7 +512,6 @@ require 'header.php';
 
             </div>
 
-
             <label>
                 Photo (JPG, PNG or WEBP; max 3 MB)
 
@@ -603,7 +522,6 @@ require 'header.php';
                 >
 
             </label>
-
 
             <button class="btn">
                 Submit Report
