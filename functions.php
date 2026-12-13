@@ -156,4 +156,4 @@ function current_user_id(): int {
 
     return (int)($_SESSION['user_id'] ?? 0);
 }
-```
+
