@@ -1,4 +1,3 @@
-```php
 <?php
 declare(strict_types=1);
 
@@ -156,4 +155,5 @@ function current_user_id(): int {
 
     return (int)($_SESSION['user_id'] ?? 0);
 }
+
 
