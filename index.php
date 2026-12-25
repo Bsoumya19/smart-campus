@@ -51,7 +51,7 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       background: #ffffff;
       color: #0f172a;
       border-radius: 24px;
-      padding: 22px 32px;
+      padding: 24px 32px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -60,20 +60,18 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       border-top: 6px solid #f59e0b;
       box-shadow: 0 22px 50px rgba(0, 0, 0, 0.42);
     }
-    .logo-crop-box {
-      width: 140px;
-      height: 130px;
-      margin: 0 auto 12px auto;
-      overflow: hidden;
+    .logo-holder {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: center;
+      margin: 0 auto 14px auto;
+      min-height: 145px;
     }
-    .logo-crop-box img {
-      height: 235px;
+    #finalLogo {
+      height: 150px;
       width: auto;
-      max-width: none;
-      margin-top: -6px;
+      object-fit: contain;
+      display: block;
     }
     .college-hero h2 {
       font-size: 25px;
@@ -253,8 +251,8 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
 
   <div class="wrapper">
     <header class="college-hero">
-      <div class="logo-crop-box">
-        <img src="<?= htmlspecialchars($logo_file) ?>" alt="GNDEC Bidar Logo">
+      <div class="logo-holder">
+        <img id="finalLogo" src="<?= htmlspecialchars($logo_file) ?>" alt="GNDEC Bidar Logo">
       </div>
       <h2>GURU NANAK DEV ENGINEERING COLLEGE, BIDAR - 585403, KARNATAKA</h2>
       <div class="dept">DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING</div>
@@ -308,8 +306,46 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       <a class="enter-portal" href="home.php">Enter Website <span>→</span></a>
     </div>
   </div>
-</body>
-</html>
+
+  <script>
+  (function() {
+    var img = new Image();
+    img.src = <?= json_encode($logo_file) ?>;
+    img.onload = function() {
+      try {
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        var ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        var data = ctx.getImageData(0, 0, w, h).data;
+
+        function rowHasInk(y) {
+          for (var x = 0; x < w; x++) {
+            var i = (y * w + x) * 4;
+            if (data[i + 3] > 20 && (data[i] < 240 || data[i + 1] < 240 || data[i + 2] < 240)) {
+              return true;
+            }
+          }
+          return false;
+        }
+
+        var topY = -1, bottomY = -1, whiteGap = 0;
+        for (var y = 0; y < h; y++) {
+          if (rowHasInk(y)) {
+            if (topY === -1) topY = y;
+            bottomY = y;
+            whiteGap = 0;
+          } else if (topY !== -1 && (y - topY) > h * 0.22) {
+            whiteGap++;
+            if (whiteGap >= 4) break;
+          }
+        }
+
+        if (topY !== -1 && bottomY > topY) {
+          var minX = w, maxX = 0;
+          for (var yy = topY; yy <= bottomY; yy++) {
+
 
 
 
