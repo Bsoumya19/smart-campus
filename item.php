@@ -97,7 +97,7 @@ require 'header.php';
 <div class="detail-layout">
     <div>
         <?php if ($item['image_name']): ?>
-            <img class="detail-image" src="uploads/<?= e($item['image_name']) ?>" alt="Item photo">
+            <img class="detail-image" src="<?= str_starts_with($item['image_name'], 'data:') ? e($item['image_name']) : 'uploads/' . e($item['image_name']) ?>" alt="Item photo">
         <?php else: ?>
             <div class="detail-image image-placeholder">No photo uploaded</div>
         <?php endif; ?>
@@ -170,7 +170,7 @@ require 'header.php';
             <?php foreach ($matches as $match): ?>
                 <a class="item-card" href="item.php?id=<?= (int)$match['id'] ?>">
                     <?php if ($match['image_name']): ?>
-                        <img src="uploads/<?= e($match['image_name']) ?>" alt="Matching item photo">
+                        <img src="<?= str_starts_with($match['image_name'], 'data:') ? e($match['image_name']) : 'uploads/' . e($match['image_name']) ?>" alt="Matching item photo">
                     <?php else: ?>
                         <div class="image-placeholder">No photo</div>
                     <?php endif; ?>
@@ -191,6 +191,3 @@ require 'header.php';
 <?php endif; ?>
 
 <?php require 'footer.php'; ?>
-
-
-```
