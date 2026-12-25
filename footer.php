@@ -1,3 +1,22 @@
+<?php
+// Fetch live active item counts per campus location for Radar
+$radarZones = [];
+if (isset($conn) && $conn instanceof mysqli) {
+    $rRes = @$conn->query(
+        "SELECT location, COUNT(*) AS cnt 
+         FROM items 
+         WHERE status = 'active' AND approval_status = 'approved' 
+         GROUP BY location 
+         ORDER BY cnt DESC 
+         LIMIT 6"
+    );
+    if ($rRes) {
+        while ($row = $rRes->fetch_assoc()) {
+            $radarZones[] = $row;
+        }
+    }
+}
+?>
 </main>
 
 <div style="background:rgba(15,23,42,0.85);border-top:1px solid rgba(56,189,248,0.25);padding:10px 0;overflow:hidden;white-space:nowrap;margin-top:40px;">
@@ -8,17 +27,33 @@
 
 <footer>SmartCampus Lost &amp; Found · Developed by CSE Team (GNDEC Bidar)</footer>
 
-<button id="scRadarBtn" onclick="toggleScRadar()" title="Campus Radar" style="position:fixed;bottom:92px;right:24px;width:52px;height:52px;border-radius:50%;border:2px solid #38bdf8;background:#0f172a;color:#38bdf8;font-size:22px;cursor:pointer;z-index:999;">📡</button>
+<button id="scRadarBtn" onclick="toggleScRadar()" title="Live Campus Radar" style="position:fixed;bottom:92px;right:24px;width:52px;height:52px;border-radius:50%;border:2px solid #38bdf8;background:#0f172a;color:#38bdf8;font-size:22px;cursor:pointer;box-shadow:0 10px 25px rgba(56,189,248,0.35);z-index:999;">📡</button>
 
-<div id="scRadarBox" style="display:none;position:fixed;bottom:154px;right:24px;width:280px;background:#090e1c;border:1px solid #38bdf8;border-radius:18px;padding:16px;text-align:center;z-index:999;">
-  <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
-    <strong style="color:#7dd3fc;font-size:13px;">📡 GNDEC Campus Radar</strong>
-    <span onclick="toggleScRadar()" style="cursor:pointer;color:#94a3b8;">✕</span>
+<div id="scRadarBox" style="display:none;position:fixed;bottom:154px;right:24px;width:300px;max-width:calc(100vw - 48px);background:#090e1c;border:1px solid #38bdf8;border-radius:20px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,0.75);z-index:999;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <strong style="color:#7dd3fc;font-size:13.5px;">📡 Live Campus Zone Radar</strong>
+    <span onclick="toggleScRadar()" style="cursor:pointer;color:#94a3b8;font-weight:bold;">✕</span>
   </div>
-  <div style="width:110px;height:110px;margin:0 auto 10px;border-radius:50%;border:2px solid #38bdf8;background:radial-gradient(circle,rgba(56,189,248,0.2),#0f172a);position:relative;overflow:hidden;">
+  <div style="width:105px;height:105px;margin:0 auto 12px;border-radius:50%;border:2px solid #38bdf8;background:radial-gradient(circle,rgba(56,189,248,0.2),#0f172a);position:relative;overflow:hidden;">
     <div style="position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(56,189,248,0.6),transparent 45%);animation:radarSweep 2.5s linear infinite;border-radius:50%;"></div>
+    <span style="position:absolute;top:30%;left:32%;width:7px;height:7px;background:#22c55e;border-radius:50%;box-shadow:0 0 8px #22c55e;"></span>
+    <span style="position:absolute;top:62%;left:60%;width:7px;height:7px;background:#f59e0b;border-radius:50%;box-shadow:0 0 8px #f59e0b;"></span>
   </div>
-  <p style="font-size:12px;color:#cbd5e1;">Active Zones: Main Block, Library, Canteen, Lab, Parking</p>
+
+  <div style="text-align:left;font-size:12.5px;display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+    <?php if (!empty($radarZones)): ?>
+      <?php foreach ($radarZones as $rz): ?>
+        <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.06);padding:6px 10px;border-radius:10px;">
+          <span style="color:#e2e8f0;">📍 <?= htmlspecialchars($rz['location']) ?></span>
+          <strong style="color:#4ade80;"><?= (int)$rz['cnt'] ?> active</strong>
+        </div>
+      <?php endforeach; ?>
+    <?php else: ?>
+      <div style="color:#94a3b8;text-align:center;padding:6px;">No active zone reports right now.</div>
+    <?php endif; ?>
+  </div>
+
+  <div style="text-align:center;font-size:11px;color:#4ade80;font-weight:700;">● Live MySQL Zone Telemetry</div>
 </div>
 
 <button id="scDirectMic" onclick="quickVoiceAsk()" title="Speak to AI" style="position:fixed;bottom:24px;right:92px;width:54px;height:54px;border-radius:50%;border:2px solid #38bdf8;background:#0284c7;color:#fff;font-size:22px;cursor:pointer;z-index:999;">🎙️</button>
@@ -123,19 +158,17 @@ function startScMic() {
   if (!SR) { addBubble('Use Chrome or Edge for voice mic.', false); return; }
   var m1 = document.getElementById('scMicBtn');
   var m2 = document.getElementById('scDirectMic');
-  var rec = new SR();
-  rec.lang = 'en-US';
-  m1.classList.add('mic-listening');
-  m2.classList.add('mic-listening');
-  addBubble('🎙️ Listening...', false);
-  rec.onresult = function(e) { handleBotQuery(e.results[0][0].transcript); };
-  rec.onerror = function(e) { addBubble('Mic error: ' + e.error, false); };
-  rec.onend = function() { m1.classList.remove('mic-listening'); m2.classList.remove('mic-listening'); };
-  rec.start();
+var rec = new SR();
+rec.lang = 'en-US';
+m1.classList.add('mic-listening');
+m2.classList.add('mic-listening');
+addBubble('🎙️ Listening...', false);
+rec.onresult = function(e) { handleBotQuery(e.results[0][0].transcript); };
+rec.onerror = function(e) { addBubble('Mic error: ' + e.error, false); };
+rec.onend = function() { m1.classList.remove('mic-listening'); m2.classList.remove('mic-listening'); };
+rec.start();
 }
-</script>
-</body>
-</html>
+
 
 
 
