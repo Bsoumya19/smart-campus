@@ -25,89 +25,70 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       color: #f8fafc;
       overflow-x: hidden;
     }
-    /* Animated ambient background */
     .bg-mesh {
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.42), transparent 38%),
-        radial-gradient(circle at 88% 20%, rgba(245, 158, 11, 0.28), transparent 36%),
-        radial-gradient(circle at 50% 88%, rgba(6, 182, 212, 0.25), transparent 44%),
-        linear-gradient(155deg, #070d19 0%, #0f172a 50%, #111c38 100%);
+        radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.38), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.25), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(6, 182, 212, 0.22), transparent 44%),
+        linear-gradient(155deg, #070d19 0%, #0f172a 55%, #111c38 100%);
       z-index: 0;
     }
     .wrapper {
       position: relative;
       z-index: 1;
-      max-width: 1220px;
+      max-width: 1180px;
       min-height: 100vh;
       margin: 0 auto;
-      padding: 28px 28px 38px;
+      padding: 26px 26px 36px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 26px;
+      gap: 24px;
     }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(18px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    /* Top College Showcase */
+    /* Center College Header */
     .college-hero {
-      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-      color: #0f172a;
-      border-radius: 26px;
-      padding: 26px 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 32px;
-      border-top: 6px solid #f59e0b;
-      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.45);
-      animation: fadeUp 0.5s ease both;
-    }
-    /* Large Prominent Logo Frame */
-    .logo-medal {
-      width: 165px;
-      height: 165px;
-      border-radius: 50%;
       background: #ffffff;
-      border: 4px solid #1e3a8a;
-      box-shadow: 0 12px 30px rgba(30, 58, 138, 0.22), 0 0 0 6px rgba(245, 158, 11, 0.25);
+      color: #0f172a;
+      border-radius: 24px;
+      padding: 26px 32px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-      padding: 6px;
-    }
-    .logo-medal img {
-      width: 118%;
-      height: 118%;
-      object-fit: cover;
-      object-position: center 14%;
-    }
-    .college-meta {
       text-align: center;
+      border-top: 6px solid #f59e0b;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.42);
     }
-    .college-meta h2 {
-      font-size: 27px;
+    /* Original Unchanged Logo Centered */
+    .college-logo {
+      display: block;
+      margin: 0 auto 14px auto;
+      max-height: 170px;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    .college-hero h2 {
+      font-size: 25px;
       font-weight: 900;
       color: #0f172a;
       letter-spacing: 0.2px;
-      line-height: 1.25;
+      line-height: 1.3;
     }
-    .college-meta .dept {
-      font-size: 16px;
+    .college-hero .dept {
+      font-size: 15.5px;
       font-weight: 800;
       color: #1d4ed8;
-      margin-top: 7px;
+      margin-top: 6px;
       letter-spacing: 0.5px;
     }
-    .college-meta .year-tag {
+    .college-hero .year-tag {
       display: inline-block;
       margin-top: 10px;
-      background: linear-gradient(90deg, #fef3c7, #fde68a);
+      background: #fef3c7;
       color: #92400e;
       border: 1px solid #f59e0b;
       font-size: 13px;
@@ -119,8 +100,7 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
     /* Center Project Banner */
     .project-stage {
       text-align: center;
-      padding: 10px 16px;
-      animation: fadeUp 0.65s ease both;
+      padding: 8px 16px;
     }
     .project-kicker {
       display: inline-block;
@@ -133,23 +113,23 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       letter-spacing: 1.6px;
       padding: 7px 20px;
       border-radius: 999px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .project-stage h1 {
-      font-size: 54px;
+      font-size: 50px;
       font-weight: 900;
-      letter-spacing: -0.8px;
-      line-height: 1.12;
+      letter-spacing: -0.6px;
+      line-height: 1.14;
       background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 50%, #fde68a 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .project-stage p {
-      font-size: 17px;
+      font-size: 16.5px;
       color: #cbd5e1;
       max-width: 740px;
-      margin: 0 auto 18px auto;
+      margin: 0 auto 16px auto;
       line-height: 1.55;
     }
     .feature-pills {
@@ -172,7 +152,6 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       display: grid;
       grid-template-columns: 1.6fr 1fr;
       gap: 24px;
-      animation: fadeUp 0.8s ease both;
     }
     .panel-glass {
       background: rgba(255, 255, 255, 0.07);
@@ -189,9 +168,6 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       letter-spacing: 1.4px;
       color: #38bdf8;
       margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
     .panel-glass.guide .panel-heading {
       color: #fbbf24;
@@ -210,11 +186,6 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      transition: transform 0.2s, border-color 0.2s;
-    }
-    .member-card:hover {
-      transform: translateY(-2px);
-      border-color: #38bdf8;
     }
     .member-name {
       font-size: 15px;
@@ -250,7 +221,6 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
     /* CTA Button */
     .cta-center {
       text-align: center;
-      animation: fadeUp 0.95s ease both;
     }
     .enter-portal {
       display: inline-flex;
@@ -267,14 +237,12 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .enter-portal:hover {
-      transform: translateY(-3px) scale(1.02);
+      transform: translateY(-3px);
       box-shadow: 0 20px 44px rgba(245, 158, 11, 0.6);
     }
     @media (max-width: 880px) {
-      .college-hero { flex-direction: column; text-align: center; padding: 24px 20px; gap: 18px; }
-      .logo-medal { width: 140px; height: 140px; }
-      .college-meta h2 { font-size: 20px; }
-      .project-stage h1 { font-size: 34px; }
+      .college-hero h2 { font-size: 19px; }
+      .project-stage h1 { font-size: 32px; }
       .bottom-grid, .team-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -284,14 +252,10 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
 
   <div class="wrapper">
     <header class="college-hero">
-      <div class="logo-medal">
-        <img src="<?= htmlspecialchars($logo_file) ?>" alt="GNDEC Bidar Logo">
-      </div>
-      <div class="college-meta">
-        <h2>GURU NANAK DEV ENGINEERING COLLEGE, BIDAR - 585403, KARNATAKA</h2>
-        <div class="dept">DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING</div>
-        <span class="year-tag">ACADEMIC YEAR 2026 – 2027</span>
-      </div>
+      <img class="college-logo" src="<?= htmlspecialchars($logo_file) ?>" alt="GNDEC Bidar Logo">
+      <h2>GURU NANAK DEV ENGINEERING COLLEGE, BIDAR - 585403, KARNATAKA</h2>
+      <div class="dept">DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING</div>
+      <span class="year-tag">ACADEMIC YEAR 2026 – 2027</span>
     </header>
 
     <section class="project-stage">
@@ -315,7 +279,7 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
           </div>
           <div class="member-card">
             <span class="member-name">2. SOPHIYA RANI</span>
-            <span class="member-usn">3GN24CS148</span>
+            <span class="usn-badge member-usn">3GN24CS148</span>
           </div>
           <div class="member-card">
             <span class="member-name">3. VIJAYLAXMI</span>
@@ -340,6 +304,10 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
     <div class="cta-center">
       <a class="enter-portal" href="home.php">Enter Website <span>→</span></a>
     </div>
+  </div>
+</body>
+</html>
+
 
 
 
