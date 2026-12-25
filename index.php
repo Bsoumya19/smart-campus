@@ -41,17 +41,17 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       max-width: 1180px;
       min-height: 100vh;
       margin: 0 auto;
-      padding: 26px 26px 36px;
+      padding: 24px 26px 34px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 24px;
+      gap: 22px;
     }
     .college-hero {
       background: #ffffff;
       color: #0f172a;
       border-radius: 24px;
-      padding: 24px 32px;
+      padding: 22px 32px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -60,32 +60,28 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       border-top: 6px solid #f59e0b;
       box-shadow: 0 22px 50px rgba(0, 0, 0, 0.42);
     }
-    /* Crops out the bottom text from the image and keeps ONLY the circular emblem */
     .logo-crop-box {
-      width: 155px;
-      height: 155px;
-      margin: 0 auto 14px auto;
+      width: 140px;
+      height: 130px;
+      margin: 0 auto 12px auto;
       overflow: hidden;
       display: flex;
       align-items: flex-start;
       justify-content: center;
     }
-    .logo-crop-box {
-  width: 140px;
-  height: 118px;
-  margin: 0 auto 14px auto;
-  overflow: hidden;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-}
-.logo-crop-box img {
-  width: 290px;
-  height: auto;
-  margin-top: -8px;
-  object-fit: contain;
-}
-
+    .logo-crop-box img {
+      height: 235px;
+      width: auto;
+      max-width: none;
+      margin-top: -6px;
+    }
+    .college-hero h2 {
+      font-size: 25px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.2px;
+      line-height: 1.3;
+    }
     .college-hero .dept {
       font-size: 15.5px;
       font-weight: 800;
@@ -107,7 +103,7 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
     }
     .project-stage {
       text-align: center;
-      padding: 8px 16px;
+      padding: 6px 16px;
     }
     .project-kicker {
       display: inline-block;
@@ -314,6 +310,7 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
   </div>
 </body>
 </html>
+
 
 
 
