@@ -65,10 +65,10 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       align-items: center;
       justify-content: center;
       margin: 0 auto 14px auto;
-      min-height: 150px;
+      min-height: 185px;
     }
     #finalLogo {
-      height: 155px;
+      height: 185px;
       width: auto;
       object-fit: contain;
       display: block;
@@ -308,6 +308,7 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
   </div>
 </body>
 </html>
+
 
 
 
