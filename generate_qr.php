@@ -42,7 +42,7 @@ if ($qr) {
 $proto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http');
 $dir = rtrim(str_replace("\\", "/", dirname($_SERVER['PHP_SELF'])), "/");
 $scan_url = $proto . "://" . $_SERVER['HTTP_HOST'] . $dir . "/scan.php?token=" . urlencode($token);
-$qr_img_url = "https://qrserver.com" . urlencode($scan_url);
+$qr_img = "https://quickchart.io" . urlencode($scan_url);
 
 $page_title = 'Item QR Code';
 require 'header.php';
@@ -54,16 +54,19 @@ require 'header.php';
         <h1><?= e($item['title']) ?></h1>
         <p class="muted">Print or attach this QR code to your belonging so anyone who finds it can contact you anonymously.</p>
 
-        <div id="qrcode" style="display: flex; justify-content: center; margin: 24px auto; padding: 16px; background: #fff; border: 1px solid #e5eaf3; border-radius: 12px; width: fit-content;">
-            <img id="qrImage" src="<?= e($qr_img_url) ?>" alt="Item QR Code" width="200" height="200">
+        <div id="qrcode" style="display:flex;justify-content:center;margin:24px auto;padding:16px;background:#fff;border:1px solid #e5eaf3;border-radius:12px;width:fit-content;">
+            <img src="<?= e($qr_img) ?>" alt="QR Code" width="220" height="220">
         </div>
 
-        <div class="actions" style="justify-content: center;">
-            <a class="btn" href="<?= e($qr_img_url) ?>" download="SmartCampus_QR_Item_<?= $item_id ?>.png" target="_blank">Download QR Tag</a>
+        <p class="muted" style="font-size:12px;word-break:break-all;"><?= e($scan_url) ?></p>
+
+        <div class="actions" style="justify-content:center;">
+            <a class="btn" href="<?= e($qr_img) ?>" target="_blank">Open / Save QR Image</a>
             <a class="btn secondary" href="item.php?id=<?= $item_id ?>">Back to Item</a>
         </div>
     </div>
 </div>
 
 <?php require 'footer.php'; ?>
+
 
