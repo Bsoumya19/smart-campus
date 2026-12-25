@@ -111,8 +111,26 @@
   <span style="display:inline-block; margin-top:8px; font-size:11.5px; color:#4ade80; font-weight:700;">● AI Match Scanner Online</span>
 </div>
 
-<!-- Floating SmartCampus Voice & AI Assistant -->
-<button id="scBotBtn" onclick="toggleScBot()" title="Voice & Chat Campus Assistant" style="
+<!-- Direct Floating Voice Mic Button -->
+<button id="scDirectMic" onclick="quickVoiceAsk()" title="Speak to SmartCampus AI" style="
+  position: fixed;
+  bottom: 24px;
+  right: 92px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid rgba(56, 189, 248, 0.75);
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+  color: #ffffff;
+  font-size: 23px;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(2, 132, 199, 0.48);
+  z-index: 999;
+  transition: transform 0.2s ease;
+">🎙️</button>
+
+<!-- Floating SmartCampus Voice & AI Assistant Button -->
+<button id="scBotBtn" onclick="toggleScBot()" title="Open Voice & Chat Assistant" style="
   position: fixed;
   bottom: 24px;
   right: 24px;
@@ -129,6 +147,7 @@
   transition: transform 0.2s ease;
 ">🤖</button>
 
+<!-- Chat + Voice Box -->
 <div id="scBotBox" style="
   display: none;
   position: fixed;
@@ -147,14 +166,14 @@
   <div style="background: linear-gradient(90deg, #1e3a8a, #4c1d95); padding: 13px 16px; display: flex; justify-content: space-between; align-items: center;">
     <strong style="color: #fff; font-size: 14px;">🤖 SmartCampus Voice AI</strong>
     <div style="display:flex; align-items:center; gap:10px;">
-      <button type="button" id="scVoiceToggle" onclick="toggleScVoice()" title="Toggle Voice Output" style="background:rgba(255,255,255,0.15); border:none; color:#fff; border-radius:8px; padding:3px 8px; cursor:pointer; font-size:13px;">🔊</button>
+      <button type="button" id="scVoiceToggle" onclick="toggleScVoice()" title="Mute/Unmute Voice" style="background:rgba(255,255,255,0.15); border:none; color:#fff; border-radius:8px; padding:3px 8px; cursor:pointer; font-size:13px;">🔊</button>
       <span onclick="toggleScBot()" style="cursor: pointer; color: #cbd5e1; font-weight: bold;">✕</span>
     </div>
   </div>
 
-  <div id="scBotMsgs" style="padding: 14px; max-height: 210px; overflow-y: auto; font-size: 13.5px; color: #e2e8f0; display: flex; flex-direction: column; gap: 10px;">
+  <div id="scBotMsgs" style="padding: 14px; max-height: 200px; overflow-y: auto; font-size: 13.5px; color: #e2e8f0; display: flex; flex-direction: column; gap: 10px;">
     <div style="background: rgba(56, 189, 248, 0.15); padding: 10px 12px; border-radius: 12px;">
-      Hello! Click 🎙️ to speak or tap a question below. I will answer with voice!
+      Hello! Tap 🎙️ Speak below or click any question. I will reply with voice!
     </div>
   </div>
 
@@ -169,14 +188,14 @@
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      background: rgba(37, 99, 235, 0.3);
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      background: #2563eb;
       color: #fff;
       font-size: 16px;
       cursor: pointer;
       flex-shrink: 0;
     ">🎙️</button>
-    <input id="scBotInput" type="text" placeholder="Ask or tap mic..." style="margin:0; padding:8px 12px; font-size:13px; border-radius:999px;">
+    <input id="scBotInput" type="text" placeholder="Type or tap mic..." style="margin:0; padding:8px 12px; font-size:13px; border-radius:999px;">
     <button type="submit" style="background:#f59e0b; color:#0f172a; border:none; border-radius:999px; padding:8px 14px; font-weight:800; font-size:12.5px; cursor:pointer;">Send</button>
   </form>
 </div>
@@ -192,10 +211,10 @@
   to { transform: rotate(360deg); }
 }
 @keyframes micPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-  50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.8); }
+  50% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
 }
-#scBotBtn:hover, #scRadarBtn:hover { transform: scale(1.1) rotate(6deg); }
+#scBotBtn:hover, #scRadarBtn:hover, #scDirectMic:hover { transform: scale(1.1); }
 .mic-listening {
   background: #dc2626 !important;
   border-color: #fca5a5 !important;
@@ -221,7 +240,6 @@ function speakScText(text) {
     var utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'en-US';
     utter.rate = 1.0;
-    utter.pitch = 1.0;
     window.speechSynthesis.speak(utter);
   } catch (e) {}
 }
@@ -232,21 +250,25 @@ function appendBotBubble(text, isUser) {
   div.textContent = text;
   if (isUser) {
     div.style.cssText = 'align-self:flex-end; background:#2563eb; color:#fff; padding:8px 12px; border-radius:12px;';
-  } else {
-    div.style.cssText = 'background:rgba(56,189,248,0.15); padding:10px 12px; border-radius:12px;';
-  }
-  msgs.appendChild(div);
-  msgs.scrollTop = msgs.scrollHeight;
+} else {
+div.style.cssText = 'background:rgba(56,189,248,0.15); padding:10px 12px; border-radius:12px;';
 }
-
+msgs.appendChild(div);
+msgs.scrollTop = msgs.scrollHeight;
+}
 function toggleScBot() {
-  var box = document.getElementById('scBotBox');
-  document.getElementById('scRadarBox').style.display = 'none';
-  var opening = (box.style.display !== 'block');
-  box.style.display = opening ? 'block' : 'none';
-  if (opening) {
-    speakScText('Hello! I am SmartCampus Assistant. Tap the microphone or choose a question.');
+var box = document.getElementById('scBotBox');
+document.getElementById('scRadarBox').style.display = 'none';
+var opening = (box.style.display !== 'block');
+box.style.display = opening ? 'block' : 'none';
+if (opening) {
+speakScText('Hello! I am SmartCampus Assistant. Tap the microphone or choose a question.');
 }
+}
+function quickVoiceAsk() {
+document.getElementById('scRadarBox').style.display = 'none';
+document.getElementById('scBotBox').style.display = 'block';
+startScMic();
 }
 function toggleScRadar() {
 var box = document.getElementById('scRadarBox');
@@ -283,26 +305,31 @@ speakScText(ans);
 function startScMic() {
 var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!SpeechRec) {
-appendBotBubble('Voice mic works best in Google Chrome or Microsoft Edge.', false);
-speakScText('Voice mic works best in Google Chrome or Microsoft Edge.');
+appendBotBubble('Voice mic works in Google Chrome or Microsoft Edge.', false);
+speakScText('Voice mic works in Google Chrome or Microsoft Edge.');
 return;
 }
-var micBtn = document.getElementById('scMicBtn');
+var mic1 = document.getElementById('scMicBtn');
+var mic2 = document.getElementById('scDirectMic');
 var rec = new SpeechRec();
 rec.lang = 'en-US';
 rec.interimResults = false;
 rec.maxAlternatives = 1;
-micBtn.classList.add('mic-listening');
+mic1.classList.add('mic-listening');
+mic2.classList.add('mic-listening');
+appendBotBubble('🎙️ Listening... Speak now', false);
 rec.onresult = function(event) {
 var spoken = event.results[0][0].transcript;
 handleBotQuery(spoken);
 };
 rec.onerror = function(event) {
-micBtn.classList.remove('mic-listening');
-appendBotBubble('Mic error (' + event.error + '). Please allow microphone permission in browser.', false);
+mic1.classList.remove('mic-listening');
+mic2.classList.remove('mic-listening');
+appendBotBubble('Mic error (' + event.error + '). Please allow microphone permission.', false);
 };
 rec.onend = function() {
-micBtn.classList.remove('mic-listening');
+mic1.classList.remove('mic-listening');
+mic2.classList.remove('mic-listening');
 };
 rec.start();
 }
@@ -345,6 +372,8 @@ else ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
 draw();
 })();
+
+
 
 
 
