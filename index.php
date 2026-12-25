@@ -47,12 +47,11 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       justify-content: space-between;
       gap: 24px;
     }
-    /* Center College Header */
     .college-hero {
       background: #ffffff;
       color: #0f172a;
       border-radius: 24px;
-      padding: 26px 32px;
+      padding: 24px 32px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -61,14 +60,20 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       border-top: 6px solid #f59e0b;
       box-shadow: 0 22px 50px rgba(0, 0, 0, 0.42);
     }
-    /* Original Unchanged Logo Centered */
-    .college-logo {
-      display: block;
+    /* Crops out the bottom text from the image and keeps ONLY the circular emblem */
+    .logo-crop-box {
+      width: 155px;
+      height: 155px;
       margin: 0 auto 14px auto;
-      max-height: 170px;
-      max-width: 100%;
-      width: auto;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .logo-crop-box img {
+      width: 245px;
       height: auto;
+      margin-top: -6px;
       object-fit: contain;
     }
     .college-hero h2 {
@@ -97,7 +102,6 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       border-radius: 999px;
       letter-spacing: 0.8px;
     }
-    /* Center Project Banner */
     .project-stage {
       text-align: center;
       padding: 8px 16px;
@@ -147,7 +151,6 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       padding: 6px 15px;
       border-radius: 999px;
     }
-    /* Team & Guide Cards */
     .bottom-grid {
       display: grid;
       grid-template-columns: 1.6fr 1fr;
@@ -218,7 +221,6 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       color: #cbd5e1;
       line-height: 1.5;
     }
-    /* CTA Button */
     .cta-center {
       text-align: center;
     }
@@ -252,7 +254,9 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
 
   <div class="wrapper">
     <header class="college-hero">
-      <img class="college-logo" src="<?= htmlspecialchars($logo_file) ?>" alt="GNDEC Bidar Logo">
+      <div class="logo-crop-box">
+        <img src="<?= htmlspecialchars($logo_file) ?>" alt="GNDEC Bidar Logo">
+      </div>
       <h2>GURU NANAK DEV ENGINEERING COLLEGE, BIDAR - 585403, KARNATAKA</h2>
       <div class="dept">DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING</div>
       <span class="year-tag">ACADEMIC YEAR 2026 – 2027</span>
@@ -279,7 +283,7 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
           </div>
           <div class="member-card">
             <span class="member-name">2. SOPHIYA RANI</span>
-            <span class="usn-badge member-usn">3GN24CS148</span>
+            <span class="member-usn">3GN24CS148</span>
           </div>
           <div class="member-card">
             <span class="member-name">3. VIJAYLAXMI</span>
@@ -307,6 +311,7 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
   </div>
 </body>
 </html>
+
 
 
 
