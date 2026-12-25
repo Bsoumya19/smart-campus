@@ -1,132 +1,66 @@
-?variant="standard" id="62841"}
-```php
 <?php
 require_once 'config.php';
 require_once 'functions.php';
 
-require_admin();
+require_login();
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('admin_claims.php');
+$item_id = isset($_GET['item_id']) ? (int)$_GET['item_id'] : 0;
+$user_id = current_user_id();
+
+$stmt = $conn->prepare("SELECT id, title, user_id FROM items WHERE id = ?");
+$stmt->bind_param("i", $item_id);
+$stmt->execute();
+$item = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+
+if (!$item) {
+    set_flash('Item not found.', 'error');
+    redirect('dashboard.php');
 }
 
-verify_csrf();
-
-$claim_id = (int)($_POST['claim_id'] ?? 0);
-$action = $_POST['action'] ?? '';
-
-if ($claim_id <= 0 ||
-    !in_array($action, ['approved', 'rejected'], true)) {
-    exit('Invalid request.');
+if ((int)$item['user_id'] !== $user_id && !is_admin()) {
+    set_flash('You are not allowed to generate a QR code for this item.', 'error');
+    redirect('item.php?id=' . $item_id);
 }
 
-try {
-    $conn->begin_transaction();
+$stmt = $conn->prepare("SELECT qr_token FROM qr_codes WHERE item_id = ?");
+$stmt->bind_param("i", $item_id);
+$stmt->execute();
+$qr = $stmt->get_result()->fetch_assoc();
+$stmt->close();
 
-    // Get claim details
-    $stmt = $conn->prepare(
-        "SELECT item_id, status
-         FROM claims
-         WHERE id = ?
-         FOR UPDATE"
-    );
-
-    $stmt->bind_param("i", $claim_id);
+if ($qr) {
+    $token = $qr['qr_token'];
+} else {
+    $token = bin2hex(random_bytes(16));
+    $stmt = $conn->prepare("INSERT INTO qr_codes (item_id, qr_token, scan_count, is_active) VALUES (?, ?, 0, 1)");
+    $stmt->bind_param("is", $item_id, $token);
     $stmt->execute();
-
-    $claim = $stmt->get_result()->fetch_assoc();
-
-    if (!$claim || $claim['status'] !== 'pending') {
-        throw new Exception('Claim is not pending.');
-    }
-
-    $item_id = (int)$claim['item_id'];
-
-    if ($action === 'approved') {
-
-        // Check another approved claim
-        $stmt = $conn->prepare(
-            "SELECT id FROM claims
-             WHERE item_id = ?
-             AND status = 'approved'
-             LIMIT 1"
-        );
-
-        $stmt->bind_param("i", $item_id);
-        $stmt->execute();
-
-        if ($stmt->get_result()->fetch_assoc()) {
-            throw new Exception('Another claim is already approved.');
-        }
-
-        // Get item details
-        $stmt = $conn->prepare(
-            "SELECT id, title, user_id, status
-             FROM items
-             WHERE id = ?
-             FOR UPDATE"
-        );
-
-        $stmt->bind_param("i", $item_id);
-        $stmt->execute();
-
-        $item = $stmt->get_result()->fetch_assoc();
-
-        if (!$item) {
-            throw new Exception('Item not found.');
-        }
-
-        if ($item['status'] === 'returned') {
-            throw new Exception('Item is already returned.');
-        }
-    }
-
-    // Update claim status
-    $stmt = $conn->prepare(
-        "UPDATE claims
-         SET status = ?
-         WHERE id = ? AND status = 'pending'"
-    );
-
-    $stmt->bind_param("si", $action, $claim_id);
-    $stmt->execute();
-
-    if ($action === 'approved') {
-
-        // Update item status
-        $stmt = $conn->prepare(
-            "UPDATE items
-             SET status = 'returned'
-             WHERE id = ?"
-        );
-
-        $stmt->bind_param("i", $item_id);
-        $stmt->execute();
-
-        // Create automatic return notification
-        $message = "Your lost item " . $item['title'] .
-                   " has been successfully returned.";
-
-        $stmt = $conn->prepare(
-            "INSERT INTO return_notifications
-             (item_id, message, is_read, created_at)
-             VALUES (?, ?, 0, NOW())"
-        );
-
-        $stmt->bind_param("is", $item_id, $message);
-        $stmt->execute();
-    }
-
-    $conn->commit();
-
-    set_flash('Claim ' . $action . ' successfully!');
-    redirect('admin_claims.php');
-
-} catch (Throwable $e) {
-
-    $conn->rollback();
-
-    set_flash($e->getMessage(), 'error');
-    redirect('admin_claims.php');
+    $stmt->close();
 }
-```
+
+$proto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http');
+$dir = rtrim(str_replace("\\", "/", dirname($_SERVER['PHP_SELF'])), "/");
+$scan_url = $proto . "://" . $_SERVER['HTTP_HOST'] . $dir . "/scan.php?token=" . urlencode($token);
+
+$page_title = 'Item QR Code';
+require 'header.php';
+?>
+
+<div class="form-wrap">
+    <div class="form-card center">
+        <p class="eyebrow">Smart QR Tag</p>
+        <h1><?= e($item['title']) ?></h1>
+        <p class="muted">Print or attach this QR code to your belonging so anyone who finds it can contact you anonymously.</p>
+
+        <div id="qrcode" style="display:flex;justify-content:center;margin:24px auto;padding:16px;background:#fff;border:1px solid #e5eaf3;border-radius:12px;width:fit-content;"></div>
+        <p class="muted" style="font-size:12px;word-break:break-all;"><?= e($scan_url) ?></p>
+
+        <div class="actions" style="justify-content:center;">
+            <a class="btn" href="<?= e($scan_url) ?>" target="_blank">Open Scan Link</a>
+            <a class="btn secondary" href="item.php?id=<?= $item_id ?>">Back to Item</a>
+        </div>
+    </div>
+</div>
+
+<?php require 'footer.php'; ?>
