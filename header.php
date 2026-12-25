@@ -34,20 +34,19 @@ if (is_logged_in()) {
     <title><?= e($page_title) ?></title>
 
     <link rel="stylesheet" href="style.css">
-
 </head>
 
 <body>
 
 <header class="topbar">
 
-    <a class="brand" href="index.php">
+    <a class="brand" href="home.php">
         SmartCampus <span>Lost & Found</span>
     </a>
 
     <nav>
 
-        <a href="index.php">Home</a>
+        <a href="home.php">Home</a>
 
         <a href="items.php">Browse Items</a>
 
@@ -103,3 +102,4 @@ if (is_logged_in()) {
     </div>
 
 <?php endif; ?>
+
