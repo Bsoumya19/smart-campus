@@ -58,7 +58,7 @@ require 'header.php';
     <?php while ($item = $recent->fetch_assoc()): ?>
       <a class="item-card" href="item.php?id=<?= (int)$item['id'] ?>">
         <?php if ($item['image_name']): ?>
-          <img src="uploads/<?= e($item['image_name']) ?>" alt="Item photo">
+          <img src="<?= str_starts_with($item['image_name'], 'data:') ? e($item['image_name']) : 'uploads/' . e($item['image_name']) ?>" alt="Item photo">
         <?php else: ?>
           <div class="image-placeholder">No photo</div>
         <?php endif; ?>
@@ -83,4 +83,5 @@ require 'header.php';
   </div>
 </section>
 <?php require 'footer.php'; ?>
+
 
