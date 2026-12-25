@@ -70,19 +70,22 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       align-items: flex-start;
       justify-content: center;
     }
-    .logo-crop-box img {
-      width: 245px;
-      height: auto;
-      margin-top: -6px;
-      object-fit: contain;
-    }
-    .college-hero h2 {
-      font-size: 25px;
-      font-weight: 900;
-      color: #0f172a;
-      letter-spacing: 0.2px;
-      line-height: 1.3;
-    }
+    .logo-crop-box {
+  width: 140px;
+  height: 118px;
+  margin: 0 auto 14px auto;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.logo-crop-box img {
+  width: 290px;
+  height: auto;
+  margin-top: -8px;
+  object-fit: contain;
+}
+
     .college-hero .dept {
       font-size: 15.5px;
       font-weight: 800;
