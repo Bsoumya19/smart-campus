@@ -216,12 +216,27 @@ function toggleScVoice() {
 
 function speakScText(text) {
   if (!scVoiceEnabled || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  var utter = new SpeechSynthesisUtterance(text);
-  utter.lang = 'en-IN';
-  utter.rate = 1.02;
-  utter.pitch = 1.05;
-  window.speechSynthesis.speak(utter);
+  try {
+    window.speechSynthesis.cancel();
+    var utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    utter.rate = 1.0;
+    utter.pitch = 1.0;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+
+function appendBotBubble(text, isUser) {
+  var msgs = document.getElementById('scBotMsgs');
+  var div = document.createElement('div');
+  div.textContent = text;
+  if (isUser) {
+    div.style.cssText = 'align-self:flex-end; background:#2563eb; color:#fff; padding:8px 12px; border-radius:12px;';
+  } else {
+    div.style.cssText = 'background:rgba(56,189,248,0.15); padding:10px 12px; border-radius:12px;';
+  }
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
 }
 
 function toggleScBot() {
@@ -231,25 +246,21 @@ function toggleScBot() {
   box.style.display = opening ? 'block' : 'none';
   if (opening) {
     speakScText('Hello! I am SmartCampus Assistant. Tap the microphone or choose a question.');
-  }
 }
-
+}
 function toggleScRadar() {
-  var box = document.getElementById('scRadarBox');
-  document.getElementById('scBotBox').style.display = 'none';
-  box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+var box = document.getElementById('scRadarBox');
+document.getElementById('scBotBox').style.display = 'none';
+box.style.display = (box.style.display === 'block') ? 'none' : 'block';
 }
-
 function sendTypedBot() {
-  var inp = document.getElementById('scBotInput');
-  var val = inp.value.trim();
-  if (!val) return;
-  inp.value = '';
-  handleBotQuery(val);
+var inp = document.getElementById('scBotInput');
+var val = inp.value.trim();
+if (!val) return;
+inp.value = '';
+handleBotQuery(val);
 }
-
 function handleBotQuery(rawText) {
-  var msgs = document.getElementById('scBotMsgs');
 var q = rawText.toLowerCase();
 var ans = '';
 if (q.includes('report') || q.includes('lost') || q.includes('found')) {
@@ -258,27 +269,27 @@ ans = 'Log in and click Report Lost or Found Item. Upload a photo, select the ca
 ans = 'To claim a found item, answer the owner secret challenge question. Once Admin approves, a 4-digit Handover OTP appears on your Dashboard for safe pickup.';
 } else if (q.includes('qr') || q.includes('tag') || q.includes('scan')) {
 ans = 'Open your reported item page and click Generate QR Code. Anyone who scans your printed tag can send you an anonymous recovery message.';
-} else if (q.includes('team') || q.includes('college') || q.includes('guide')) {
+} else if (q.includes('team') || q.includes('college') || q.includes('guide') || q.includes('who')) {
 ans = 'This SmartCampus portal was developed by Soumya, Sophiya Rani, Vijaylaxmi, and Bhavani under the guidance of Professor Aishwarya at GNDEC Bidar.';
 } else if (q.includes('browse') || q.includes('search')) {
 ans = 'Click Browse Items in the top menu to search active lost and found belongings by keyword, type, or category.';
 } else {
 ans = 'I can help you report lost items, generate Smart QR tags, check AI match alerts, or explain our 4-digit OTP handover process.';
 }
-msgs.innerHTML += '' + rawText.replace(/</g, '<') + '';
-msgs.innerHTML += '' + ans + '';
-msgs.scrollTop = msgs.scrollHeight;
+appendBotBubble(rawText, true);
+appendBotBubble(ans, false);
 speakScText(ans);
 }
 function startScMic() {
 var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!SpeechRec) {
-handleBotQuery('Voice recognition is supported in Chrome or Edge browser.');
+appendBotBubble('Voice mic works best in Google Chrome or Microsoft Edge.', false);
+speakScText('Voice mic works best in Google Chrome or Microsoft Edge.');
 return;
 }
 var micBtn = document.getElementById('scMicBtn');
 var rec = new SpeechRec();
-rec.lang = 'en-IN';
+rec.lang = 'en-US';
 rec.interimResults = false;
 rec.maxAlternatives = 1;
 micBtn.classList.add('mic-listening');
@@ -286,8 +297,9 @@ rec.onresult = function(event) {
 var spoken = event.results[0][0].transcript;
 handleBotQuery(spoken);
 };
-rec.onerror = function() {
+rec.onerror = function(event) {
 micBtn.classList.remove('mic-listening');
+appendBotBubble('Mic error (' + event.error + '). Please allow microphone permission in browser.', false);
 };
 rec.onend = function() {
 micBtn.classList.remove('mic-listening');
@@ -333,5 +345,6 @@ else ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
 draw();
 })();
+
 
 
