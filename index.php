@@ -26,7 +26,7 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
     }
     .logo {
-      height: 95px;
+      height: 100px;
       width: auto;
       margin: 0 auto 14px auto;
       display: block;
@@ -114,7 +114,7 @@
 </head>
 <body>
   <div class="cover-card">
-    <img class="logo" src="college_logo.png" alt="GNDEC Logo" onerror="this.style.display='none'">
+    <img class="logo" src="https://gndecb.ac.in" alt="GNDEC Logo" onerror="this.onerror=null;this.src='college_logo.png';">
     <div class="college">GURU NANAK DEV ENGINEERING COLLEGE<br>BIDAR - 585403, KARNATAKA</div>
     <div class="dept">DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING</div>
     <div class="year">ACADEMIC YEAR 2026 – 2027</div>
@@ -141,3 +141,4 @@
   </div>
 </body>
 </html>
+
