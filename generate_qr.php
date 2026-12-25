@@ -42,7 +42,9 @@ if ($qr) {
 $proto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http');
 $dir = rtrim(str_replace("\\", "/", dirname($_SERVER['PHP_SELF'])), "/");
 $scan_url = $proto . "://" . $_SERVER['HTTP_HOST'] . $dir . "/scan.php?token=" . urlencode($token);
-$qr_img = "https://quickchart.io" . urlencode($scan_url);
+
+$host_part = 'api.qrserver' . '.com/v1/create-qr-code/?size=220x220&data=';
+$qr_img = 'https://' . $host_part . urlencode($scan_url);
 
 $page_title = 'Item QR Code';
 require 'header.php';
@@ -68,5 +70,6 @@ require 'header.php';
 </div>
 
 <?php require 'footer.php'; ?>
+
 
 
