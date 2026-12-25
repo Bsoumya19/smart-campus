@@ -1,7 +1,7 @@
 <?php
-$logo_file = 'college_logo.png.jpeg';
+$logo_file = 'college.jpg.jpeg';
 if (!file_exists(__DIR__ . '/' . $logo_file)) {
-    foreach (['college_logo.png', 'college_logo.jpg', 'college_logo.jpeg', 'logo.png', 'logo.jpg'] as $c) {
+    foreach (['college_logo.png.jpeg', 'college_logo.png', 'college_logo.jpg', 'college.jpg', 'logo.png', 'logo.jpg'] as $c) {
         if (file_exists(__DIR__ . '/' . $c)) {
             $logo_file = $c;
             break;
@@ -65,10 +65,10 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       align-items: center;
       justify-content: center;
       margin: 0 auto 14px auto;
-      min-height: 145px;
+      min-height: 150px;
     }
     #finalLogo {
-      height: 150px;
+      height: 155px;
       width: auto;
       object-fit: contain;
       display: block;
@@ -306,45 +306,9 @@ if (!file_exists(__DIR__ . '/' . $logo_file)) {
       <a class="enter-portal" href="home.php">Enter Website <span>→</span></a>
     </div>
   </div>
+</body>
+</html>
 
-  <script>
-  (function() {
-    var img = new Image();
-    img.src = <?= json_encode($logo_file) ?>;
-    img.onload = function() {
-      try {
-        var w = img.naturalWidth, h = img.naturalHeight;
-        var c = document.createElement('canvas');
-        c.width = w; c.height = h;
-        var ctx = c.getContext('2d');
-        ctx.drawImage(img, 0, 0);
-        var data = ctx.getImageData(0, 0, w, h).data;
-
-        function rowHasInk(y) {
-          for (var x = 0; x < w; x++) {
-            var i = (y * w + x) * 4;
-            if (data[i + 3] > 20 && (data[i] < 240 || data[i + 1] < 240 || data[i + 2] < 240)) {
-              return true;
-            }
-          }
-          return false;
-        }
-
-        var topY = -1, bottomY = -1, whiteGap = 0;
-        for (var y = 0; y < h; y++) {
-          if (rowHasInk(y)) {
-            if (topY === -1) topY = y;
-            bottomY = y;
-            whiteGap = 0;
-          } else if (topY !== -1 && (y - topY) > h * 0.22) {
-            whiteGap++;
-            if (whiteGap >= 4) break;
-          }
-        }
-
-        if (topY !== -1 && bottomY > topY) {
-          var minX = w, maxX = 0;
-          for (var yy = topY; yy <= bottomY; yy++) {
 
 
 
