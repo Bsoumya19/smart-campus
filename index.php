@@ -6,189 +6,208 @@
   <title>SmartCampus Lost &amp; Found — GNDEC Bidar</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    html, body {
+      width: 100%;
       min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #1d4ed8 100%);
+      color: #ffffff;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at top right, #1e40af 0%, #0f172a 55%, #020617 100%);
-      padding: 24px;
+      flex-direction: column;
+    }
+    .top-banner {
+      width: 100%;
+      background: #ffffff;
       color: #0f172a;
-    }
-    .cover-card {
-      background: #ffffff;
-      max-width: 820px;
-      width: 100%;
-      border-radius: 24px;
-      padding: 40px 36px;
-      text-align: center;
-      border-top: 7px solid #f59e0b;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
-      position: relative;
-    }
-    .logo-wrap {
-      width: 120px;
-      height: 120px;
-      margin: 0 auto 16px auto;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 3px solid #e2e8f0;
-      box-shadow: 0 8px 20px rgba(30, 58, 138, 0.15);
+      border-bottom: 5px solid #f59e0b;
+      padding: 22px 40px;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      padding: 6px;
+      gap: 24px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
     }
-    .logo-wrap img {
-      width: 100%;
-      height: 100%;
+    .top-banner img {
+      height: 92px;
+      width: 92px;
       object-fit: contain;
+      flex-shrink: 0;
     }
-    .college {
-      font-size: 24px;
+    .college-text {
+      text-align: center;
+    }
+    .college-text h2 {
+      font-size: 26px;
       font-weight: 800;
       color: #0f172a;
       letter-spacing: 0.4px;
-      line-height: 1.3;
-      margin-bottom: 6px;
+      line-height: 1.25;
     }
-    .dept {
-      font-size: 14.5px;
-      color: #1e40af;
+    .college-text .dept {
+      font-size: 15px;
       font-weight: 700;
-      letter-spacing: 0.5px;
-      margin-bottom: 4px;
+      color: #1e40af;
+      margin-top: 4px;
     }
-    .year {
-      font-size: 13px;
-      color: #64748b;
+    .college-text .year {
+      font-size: 13.5px;
       font-weight: 600;
-      margin-bottom: 22px;
+      color: #64748b;
+      margin-top: 2px;
     }
-    .divider {
-      height: 1px;
-      background: linear-gradient(to right, transparent, #cbd5e1, transparent);
-      margin: 0 auto 22px auto;
-      width: 85%;
+    .main-area {
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 44px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
     }
     .badge {
       display: inline-block;
-      background: #fef3c7;
-      color: #b45309;
-      border: 1px solid #fde68a;
-      font-size: 12px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(252, 211, 77, 0.5);
+      font-size: 13px;
       font-weight: 800;
-      letter-spacing: 1.2px;
+      letter-spacing: 1.5px;
       text-transform: uppercase;
-      padding: 6px 16px;
+      padding: 7px 20px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 16px;
     }
-    .project {
-      font-size: 32px;
+    .project-title {
+      font-size: 46px;
       font-weight: 900;
-      background: linear-gradient(90deg, #1e3a8a, #2563eb);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 8px;
-      line-height: 1.25;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+      margin-bottom: 12px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
     }
     .tagline {
-      font-size: 14.5px;
-      color: #475569;
-      margin-bottom: 26px;
+      font-size: 17px;
+      color: #cbd5e1;
+      max-width: 720px;
+      margin-bottom: 38px;
+      line-height: 1.5;
     }
-    .info-grid {
+    .cards-row {
+      width: 100%;
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 18px;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      margin-bottom: 38px;
       text-align: left;
-      margin-bottom: 30px;
     }
-    .info-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-left: 4px solid #2563eb;
-      border-radius: 14px;
-      padding: 18px 20px;
+    .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-left: 5px solid #38bdf8;
+      border-radius: 18px;
+      padding: 26px 30px;
     }
-    .info-box.guide {
+    .glass-card.guide {
       border-left-color: #f59e0b;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
-    .info-box h4 {
-      font-size: 11.5px;
+    .glass-card h4 {
+      font-size: 13px;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: #64748b;
-      margin-bottom: 10px;
+      letter-spacing: 1.1px;
+      color: #93c5fd;
+      margin-bottom: 14px;
     }
-    .info-box p {
-      font-size: 14.5px;
+    .glass-card.guide h4 {
+      color: #fcd34d;
+    }
+    .students-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 20px;
+    }
+    .students-grid p {
+      font-size: 16px;
       font-weight: 600;
-      color: #0f172a;
-      line-height: 1.65;
+      color: #ffffff;
+    }
+    .guide-name {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+    .guide-sub {
+      font-size: 15px;
+      color: #e2e8f0;
     }
     .enter-btn {
       display: inline-block;
-      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-      color: #ffffff;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #0f172a;
       text-decoration: none;
-      font-size: 16.5px;
-      font-weight: 700;
-      padding: 15px 42px;
+      font-size: 18px;
+      font-weight: 800;
+      padding: 16px 48px;
       border-radius: 14px;
-      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.35);
       transition: transform 0.15s, box-shadow 0.15s;
     }
     .enter-btn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.45);
+      box-shadow: 0 16px 36px rgba(245, 158, 11, 0.5);
     }
-    @media (max-width: 640px) {
-      .info-grid { grid-template-columns: 1fr; }
-      .college { font-size: 19px; }
-      .project { font-size: 24px; }
-      .cover-card { padding: 28px 20px; }
+    @media (max-width: 768px) {
+      .top-banner { flex-direction: column; padding: 18px 20px; gap: 12px; }
+      .college-text h2 { font-size: 20px; }
+      .project-title { font-size: 30px; }
+      .cards-row, .students-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="cover-card">
-    <div class="logo-wrap" id="logoBox">
-      <img src="college_logo.png" alt="GNDEC Logo" onerror="document.getElementById('logoBox').style.display='none';">
+  <header class="top-banner">
+    <img src="college_logo.png" alt="GNDEC Logo" onerror="this.style.display='none'">
+    <div class="college-text">
+      <h2>GURU NANAK DEV ENGINEERING COLLEGE, BIDAR - 585403, KARNATAKA</h2>
+      <div class="dept">DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING</div>
+      <div class="year">ACADEMIC YEAR 2026 – 2027</div>
     </div>
+  </header>
 
-    <div class="college">GURU NANAK DEV ENGINEERING COLLEGE<br>BIDAR - 585403, KARNATAKA</div>
-    <div class="dept">DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING</div>
-    <div class="year">ACADEMIC YEAR 2026 – 2027</div>
-
-    <div class="divider"></div>
-
+  <main class="main-area">
     <div class="badge">Mini Project</div>
-    <h1 class="project">SmartCampus Lost &amp; Found</h1>
-    <p class="tagline">A Smart Campus Portal for Reporting, Matching &amp; Secure OTP Handover of Lost Belongings</p>
+    <h1 class="project-title">SmartCampus Lost &amp; Found</h1>
+    <p class="tagline">A Smart Campus Portal for Reporting, Intelligent Matching &amp; Secure OTP Handover of Lost Belongings</p>
 
-    <div class="info-grid">
-      <div class="info-box">
+    <div class="cards-row">
+      <div class="glass-card">
         <h4>Submitted By</h4>
-        <p>1. SOUMYA (3GN24CS149)</p>
-        <p>2. SOPHIYA RANI (3GN24CS148)</p>
-        <p>3. VIJAYLAXMI (3GN24CS176)</p>
-        <p>4. BHAVANI (3GN25CS400)</p>
+        <div class="students-grid">
+          <p>1. SOUMYA (3GN24CS149)</p>
+          <p>2. SOPHIYA RANI (3GN24CS148)</p>
+          <p>3. VIJAYLAXMI (3GN24CS176)</p>
+          <p>4. BHAVANI (3GN25CS400)</p>
+        </div>
       </div>
-      <div class="info-box guide">
+
+      <div class="glass-card guide">
         <h4>Under the Guidance of</h4>
-        <p style="font-size: 16px;">Prof. Aishwarya</p>
-        <p style="font-weight: 500; color: #475569; margin-top: 4px;">Dept. of Computer Science &amp; Engineering</p>
-        <p style="font-weight: 500; color: #64748b; font-size: 13px;">GNDEC, Bidar</p>
+        <div class="guide-name">Prof. Aishwarya</div>
+        <div class="guide-sub">Dept. of Computer Science &amp; Engineering<br>GNDEC, Bidar</div>
       </div>
     </div>
 
     <a class="enter-btn" href="home.php">Enter Website →</a>
-  </div>
+  </main>
 </body>
 </html>
+
 
 
