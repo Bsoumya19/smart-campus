@@ -53,10 +53,13 @@
 <style>
 @keyframes tickerMove { 0% { transform: translateX(60%); } 100% { transform: translateX(-100%); } }
 @keyframes radarSweep { to { transform: rotate(360deg); } }
-@keyframes slideInToast { 0% { opacity: 0; transform: translateX(60px) scale(0.9); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
-@keyframes floatEmoji { 0% { opacity: 1; transform: translateY(0) scale(0.8); } 100% { opacity: 0; transform: translateY(-140px) scale(1.5); } }
+@keyframes slideInToast { 0% { opacity: 0; transform: translateX(70px) scale(0.88); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
+@keyframes floatEmoji { 0% { opacity: 1; transform: translateY(0) scale(0.8); } 100% { opacity: 0; transform: translateY(-160px) scale(1.6); } }
+@keyframes radarPulse { 0% { box-shadow: 0 0 0 0 rgba(56,189,248,0.8); } 100% { box-shadow: 0 0 0 22px rgba(56,189,248,0); } }
+@keyframes confettiFall { 0% { opacity: 1; transform: translateY(-20px) rotate(0deg); } 100% { opacity: 0; transform: translateY(100vh) rotate(720deg); } }
 .mic-listening { background: #dc2626 !important; box-shadow: 0 0 15px #ef4444; }
-.bot-reacting { transform: scale(1.2) rotate(12deg); box-shadow: 0 0 25px #fde047 !important; transition: 0.3s; }
+.bot-reacting { transform: scale(1.22) rotate(12deg); box-shadow: 0 0 28px #fde047 !important; transition: 0.3s; }
+.radar-ping { animation: radarPulse 0.9s ease-out 2; background: #0284c7 !important; color: #fff !important; }
 </style>
 <script>
 var scVoiceOn = true;
@@ -138,97 +141,186 @@ function startScMic() {
   rec.onend = function() { m1.classList.remove('mic-listening'); m2.classList.remove('mic-listening'); };
   rec.start();
 }
-function triggerScReaction(emoji, title, subtitle, color) {
+</script>
+<script>
+function playScChime(type) {
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    var c = new Ctx(), o = c.createOscillator(), g = c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.type = 'sine';
+    o.frequency.setValueAtTime(type === 'celebrate' ? 587 : 440, c.currentTime);
+    o.frequency.exponentialRampToValueAtTime(type === 'celebrate' ? 880 : 660, c.currentTime + 0.15);
+    g.gain.setValueAtTime(0.06, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.25);
+    o.start(); o.stop(c.currentTime + 0.25);
+  } catch (e) {}
+}
+
+function launchConfetti() {
+  var cols = ['#38bdf8', '#22c55e', '#fde047', '#a855f7', '#f43f5e'];
+  for (var i = 0; i < 22; i++) {
+    var cf = document.createElement('span');
+    cf.style.cssText = 'position:fixed;top:0;left:' + (Math.random() * 100) +
+      'vw;width:8px;height:8px;border-radius:2px;background:' + cols[i % cols.length] +
+      ';pointer-events:none;z-index:9999;animation:confettiFall ' + (1.4 + Math.random()) + 's linear forwards;';
+    document.body.appendChild(cf);
+    setTimeout(function(el) { el.remove(); }, 2500, cf);
+  }
+}
+
+function triggerScReaction(emoji, title, sub, col, opts) {
+  opts = opts || {};
   var box = document.getElementById('scToastBox');
   if (!box) return;
-  var toast = document.createElement('div');
-  toast.style.cssText = 'background:rgba(15,23,42,0.95);border-left:4px solid ' + (color || '#38bdf8') + ';border-radius:14px;padding:12px 16px;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,0.6);display:flex;align-items:center;gap:12px;min-width:260px;max-width:340px;animation:slideInToast 0.35s ease;';
-  var icon = document.createElement('span');
-  icon.textContent = emoji;
-  icon.style.fontSize = '26px';
-  var textWrap = document.createElement('div');
-  var tEl = document.createElement('div');
-  tEl.textContent = title;
-  tEl.style.cssText = 'font-weight:700;font-size:13.5px;color:#f8fafc;';
-  var sEl = document.createElement('div');
-  sEl.textContent = subtitle;
-  sEl.style.cssText = 'font-size:12px;color:#94a3b8;margin-top:2px;';
-  textWrap.appendChild(tEl);
-  textWrap.appendChild(sEl);
-  toast.appendChild(icon);
-  toast.appendChild(textWrap);
-  box.appendChild(toast);
-  var botBtn = document.getElementById('scBotBtn');
-  if (botBtn) {
-    botBtn.classList.add('bot-reacting');
-    setTimeout(function() { botBtn.classList.remove('bot-reacting'); }, 900);
+  playScChime(opts.confetti ? 'celebrate' : 'ping');
+  if (opts.confetti) launchConfetti();
+
+  var t = document.createElement('div');
+  t.style.cssText = 'background:rgba(15,23,42,0.96);border-left:4px solid ' + (col || '#38bdf8') +
+    ';border-radius:14px;padding:12px 16px;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,0.65);' +
+    'display:flex;align-items:center;gap:12px;min-width:265px;max-width:345px;animation:slideInToast 0.35s ease;';
+
+  var ic = document.createElement('span');
+  ic.textContent = emoji;
+  ic.style.fontSize = '27px';
+
+  var tw = document.createElement('div');
+  var te = document.createElement('div');
+  te.textContent = title;
+  te.style.cssText = 'font-weight:700;font-size:13.5px;color:#f8fafc;';
+  var se = document.createElement('div');
+  se.textContent = sub;
+  se.style.cssText = 'font-size:12px;color:#94a3b8;margin-top:2px;';
+
+  tw.appendChild(te); tw.appendChild(se);
+  t.appendChild(ic); t.appendChild(tw);
+  box.appendChild(t);
+
+  var bb = document.getElementById('scBotBtn');
+  if (bb) {
+    bb.classList.add('bot-reacting');
+    setTimeout(function() { bb.classList.remove('bot-reacting'); }, 900);
   }
-  for (var i = 0; i < 6; i++) {
+  if (opts.radar) {
+    var rb = document.getElementById('scRadarBtn');
+    if (rb) {
+      rb.classList.add('radar-ping');
+      setTimeout(function() { rb.classList.remove('radar-ping'); }, 1800);
+    }
+  }
+  for (var i = 0; i < 7; i++) {
     var fl = document.createElement('span');
     fl.textContent = emoji;
-    fl.style.cssText = 'position:fixed;bottom:90px;right:' + (30 + Math.random() * 140) + 'px;font-size:24px;pointer-events:none;z-index:9999;animation:floatEmoji 1.6s ease-out forwards;';
+    fl.style.cssText = 'position:fixed;bottom:90px;right:' + (30 + Math.random() * 150) +
+      'px;font-size:24px;pointer-events:none;z-index:9999;animation:floatEmoji 1.6s ease-out forwards;';
     document.body.appendChild(fl);
     setTimeout(function(el) { el.remove(); }, 1650, fl);
   }
   setTimeout(function() {
-    toast.style.opacity = '0';
-    toast.style.transition = 'opacity 0.4s';
-    setTimeout(function() { toast.remove(); }, 400);
+    t.style.opacity = '0';
+    t.style.transition = 'opacity 0.4s';
+    setTimeout(function() { t.remove(); }, 400);
   }, 4200);
 }
+
 document.addEventListener('DOMContentLoaded', function() {
-  var params = new URLSearchParams(window.location.search);
-  var prevPage = document.referrer.toLowerCase();
-  var isLoggedInPage = document.querySelector('a[href*="logout" i], button[onclick*="logout" i]');
-  if ((prevPage.includes('login') && !window.location.href.toLowerCase().includes('login')) || sessionStorage.getItem('sc_just_logged_in') === '1' || params.get('login') === 'success' || (isLoggedInPage && !sessionStorage.getItem('sc_welcomed_session'))) {
+  var p = new URLSearchParams(window.location.search);
+  var prev = document.referrer.toLowerCase();
+  var logged = document.querySelector('a[href*="logout" i],button[onclick*="logout" i]');
+
+  if ((prev.includes('login') && !window.location.href.toLowerCase().includes('login')) ||
+      sessionStorage.getItem('sc_just_logged_in') === '1' ||
+      p.get('login') === 'success' ||
+      (logged && !sessionStorage.getItem('sc_welcomed_session'))) {
     sessionStorage.removeItem('sc_just_logged_in');
     sessionStorage.setItem('sc_welcomed_session', '1');
-    triggerScReaction('🎉', 'Welcome Back to SmartCampus!', 'AI Matching & Campus Radar are live for you.', '#22c55e');
+    triggerScReaction('🎉', 'Welcome Back to SmartCampus!', 'AI Matching & Campus Radar are live for you.', '#22c55e', {confetti: true, radar: true});
   }
-  var savedSearch = sessionStorage.getItem('sc_last_search');
-  var searchQuery = params.get('search') || params.get('q') || params.get('keyword') || savedSearch;
-  var itemType = params.get('type') || params.get('status');
-  if (searchQuery) {
+
+  var sq = p.get('search') || p.get('q') || p.get('keyword') || sessionStorage.getItem('sc_last_search');
+  var it = p.get('type') || p.get('status');
+  var bodyTxt = (document.body.innerText || '').toLowerCase();
+
+  if (sq) {
     sessionStorage.removeItem('sc_last_search');
-    triggerScReaction('🔍', 'Scanning Campus Database...', 'AI checking matches for "' + searchQuery + '"', '#38bdf8');
-  } else if (itemType && itemType.toLowerCase() === 'lost') {
+    if (bodyTxt.includes('no items found') || bodyTxt.includes('0 results') || bodyTxt.includes('no records')) {
+      triggerScReaction('🕵️', 'No Exact Match Yet', 'AI Alert activated for "' + sq + '"!', '#f59e0b', {radar: true});
+    } else {
+      triggerScReaction('🎯', 'Smart Matches Found!', 'Showing campus results for "' + sq + '"', '#38bdf8', {confetti: true, radar: true});
+    }
+  } else if (it && it.toLowerCase() === 'lost') {
     triggerScReaction('😟', 'Viewing Lost Items', 'Hope we find it soon! Check AI Smart Matches.', '#f59e0b');
-  } else if (itemType && itemType.toLowerCase() === 'found') {
+  } else if (it && it.toLowerCase() === 'found') {
     triggerScReaction('🙌', 'Viewing Found Items', 'Found something yours? Verify with Secret Question!', '#10b981');
   }
-  var searchTimer = null;
-  document.querySelectorAll('input[type="text"], input[type="search"]').forEach(function(inp) {
+
+  if (sessionStorage.getItem('sc_action_done')) {
+    var act = sessionStorage.getItem('sc_action_done');
+    sessionStorage.removeItem('sc_action_done');
+    if (act === 'report') triggerScReaction('🚀', 'Report Broadcasted!', 'AI Similarity Engine scanning GNDEC zones now.', '#22c55e', {confetti: true, radar: true});
+    if (act === 'claim') triggerScReaction('🔑', 'Claim & OTP Request Sent!', 'Check your Dashboard for 4-Digit Handover OTP.', '#fde047', {confetti: true});
+  }
+
+  var st = null;
+  document.querySelectorAll('input[type="text"],input[type="search"]').forEach(function(inp) {
     if (inp.id === 'scBotInput') return;
     inp.addEventListener('input', function() {
-      clearTimeout(searchTimer);
-      var val = inp.value.trim();
-      if (val.length >= 2) {
-        searchTimer = setTimeout(function() {
-          triggerScReaction('🔍', 'Scanning Campus Database...', 'AI checking matches for "' + val + '"', '#38bdf8');
+      clearTimeout(st);
+      var v = inp.value.trim();
+      if (v.length >= 2) {
+        st = setTimeout(function() {
+          triggerScReaction('🔍', 'Scanning Campus Database...', 'AI checking matches for "' + v + '"', '#38bdf8', {radar: true});
         }, 700);
       }
     });
   });
+
+  document.querySelectorAll('select').forEach(function(sel) {
+    sel.addEventListener('change', function() {
+      var val = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '';
+      if (val) triggerScReaction('📍', 'Campus Zone Filter: ' + val, 'Radar locked onto ' + val + ' sector!', '#38bdf8', {radar: true});
+    });
+  });
+
   document.addEventListener('click', function(e) {
-    var btn = e.target.closest('button, a');
-    if (!btn) return;
-    var txt = (btn.innerText || '').trim().toLowerCase();
-    if (txt === 'lost' || txt === 'lost items' || txt.includes('only lost')) {
+    var b = e.target.closest('button,a');
+    if (!b) return;
+    var tx = (b.innerText || '').trim().toLowerCase();
+    var hf = (b.getAttribute('href') || '').toLowerCase();
+    if (tx.includes('logout') || hf.includes('logout')) {
+      sessionStorage.removeItem('sc_welcomed_session');
+      triggerScReaction('👋', 'Logged Out Safely', 'See you soon at GNDEC SmartCampus!', '#94a3b8');
+    } else if (tx === 'lost' || tx === 'lost items' || tx.includes('only lost')) {
       triggerScReaction('😟', 'Viewing Lost Items', 'Hope we find it soon! Check AI Smart Matches.', '#f59e0b');
-    } else if (txt === 'found' || txt === 'found items' || txt.includes('only found')) {
+    } else if (tx === 'found' || tx === 'found items' || tx.includes('only found')) {
       triggerScReaction('🙌', 'Viewing Found Items', 'Found something yours? Verify with Secret Question!', '#10b981');
+    } else if (tx.includes('qr') || hf.includes('qr')) {
+      triggerScReaction('📱', 'Smart QR Tag Activated!', 'Ready for anonymous scan & recovery.', '#a855f7');
+    } else if (tx.includes('claim') || hf.includes('claim')) {
+      triggerScReaction('🔑', 'Ownership Verification', 'Answer Secret Question to unlock 4-Digit OTP!', '#fde047');
     }
   });
+
   document.querySelectorAll('form').forEach(function(form) {
     form.addEventListener('submit', function() {
-      var hasPassword = form.querySelector('input[type="password"]');
-      var searchInput = form.querySelector('input[type="search"], input[name*="search"], input[name*="q"], input[placeholder*="Search" i]');
-      if (hasPassword) {
+      var pw = form.querySelector('input[type="password"]');
+      var si = form.querySelector('input[type="search"],input[name*="search"],input[name*="q"],input[placeholder*="Search" i]');
+      var fi = form.querySelector('input[type="file"]');
+      var otp = form.querySelector('input[name*="otp" i],input[name*="answer" i],input[name*="secret" i]');
+      if (pw) {
         sessionStorage.setItem('sc_just_logged_in', '1');
         triggerScReaction('🔐', 'Logging In...', 'Verifying your GNDEC SmartCampus account!', '#a855f7');
-      } else if (searchInput && searchInput.value.trim() !== '') {
-        sessionStorage.setItem('sc_last_search', searchInput.value.trim());
-        triggerScReaction('🧠', 'AI Search Activated!', 'Looking for "' + searchInput.value.trim() + '" across campus...', '#38bdf8');
+      } else if (fi) {
+        sessionStorage.setItem('sc_action_done', 'report');
+        triggerScReaction('🚀', 'Broadcasting Item Report...', 'Uploading to GNDEC SmartCampus AI Engine!', '#22c55e', {radar: true});
+      } else if (otp) {
+        sessionStorage.setItem('sc_action_done', 'claim');
+        triggerScReaction('🛡️', 'Verifying Ownership & OTP...', 'Checking security match!', '#fde047');
+      } else if (si && si.value.trim() !== '') {
+        sessionStorage.setItem('sc_last_search', si.value.trim());
+        triggerScReaction('🧠', 'AI Search Activated!', 'Looking for "' + si.value.trim() + '" across campus...', '#38bdf8', {radar: true});
       }
     });
   });
@@ -236,6 +328,9 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 </body>
 </html>
+
+
+
 
 
 
