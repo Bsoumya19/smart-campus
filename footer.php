@@ -223,7 +223,10 @@ triggerScReaction('🧠', 'AI Search Activated!', 'Looking for "' + searchInput.
 }
 });
 });
-});
+</script>
+</body>
+</html>
+
 
 
 
