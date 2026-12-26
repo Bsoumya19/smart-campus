@@ -134,8 +134,82 @@ function startScMic() {
   rec.start();
 }
 </script>
-</body>
-</html>
+
+<!-- ====== NAYA REACTION ADD-ON (Purane code se bilkul alag) ====== -->
+<div id="scToastBox" style="position:fixed;top:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px;pointer-events:none;"></div>
+
+<style>
+@keyframes slideInToast {
+  0% { opacity: 0; transform: translateX(60px) scale(0.9); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes floatEmoji {
+  0% { opacity: 1; transform: translateY(0) scale(0.8); }
+  100% { opacity: 0; transform: translateY(-140px) scale(1.5); }
+}
+.bot-reacting { transform: scale(1.2) rotate(12deg); box-shadow: 0 0 25px #fde047 !important; transition: 0.3s; }
+</style>
+
+<script>
+function triggerScReaction(emoji, title, subtitle, color) {
+  var box = document.getElementById('scToastBox');
+  var toast = document.createElement('div');
+  toast.style.cssText = 'background:rgba(15,23,42,0.95);border-left:4px solid ' + (color || '#38bdf8') +
+    ';border-radius:14px;padding:12px 16px;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,0.6);' +
+    'display:flex;align-items:center;gap:12px;min-width:260px;max-width:340px;animation:slideInToast 0.35s ease;';
+toast.innerHTML = '' + emoji + '' +
+'' + title + '' +
+'' + subtitle + '';
+box.appendChild(toast);
+var botBtn = document.getElementById('scBotBtn');
+if (botBtn) {
+botBtn.classList.add('bot-reacting');
+setTimeout(function() { botBtn.classList.remove('bot-reacting'); }, 900);
+}
+for (var i = 0; i < 6; i++) {
+var fl = document.createElement('span');
+fl.textContent = emoji;
+fl.style.cssText = 'position:fixed;bottom:90px;right:' + (30 + Math.random() * 140) + 'px;' +
+'font-size:24px;pointer-events:none;z-index:9999;animation:floatEmoji 1.6s ease-out forwards;';
+document.body.appendChild(fl);
+setTimeout(function(el) { el.remove(); }, 1650, fl);
+}
+setTimeout(function() {
+toast.style.opacity = '0';
+toast.style.transition = 'opacity 0.4s';
+setTimeout(function() { toast.remove(); }, 400);
+}, 4200);
+}
+document.addEventListener('DOMContentLoaded', function() {
+var params = new URLSearchParams(window.location.search);
+// 1) Login ke baad Welcome Reaction
+if (params.get('login') === 'success' || params.get('welcome') === '1') {
+triggerScReaction('🎉', 'Welcome Back to SmartCampus!', 'AI Matching & Campus Radar are live for you.', '#22c55e');
+}
+// 2) Lost / Found Search ke baad Reaction
+var searchQuery = params.get('search') || params.get('q') || params.get('keyword');
+var itemType = params.get('type') || params.get('status');
+if (searchQuery) {
+triggerScReaction('🔍', 'Scanning Campus Database...', 'AI checking matches for "' + searchQuery + '"', '#38bdf8');
+} else if (itemType && itemType.toLowerCase() === 'lost') {
+triggerScReaction('😟', 'Viewing Lost Items', 'Hope we find it soon! Check AI Smart Matches.', '#f59e0b');
+} else if (itemType && itemType.toLowerCase() === 'found') {
+triggerScReaction('🙌', 'Viewing Found Items', 'Found something yours? Verify with Secret Question!', '#10b981');
+}
+// 3) Login ya Search Form Submit karte hi turant Reaction
+document.querySelectorAll('form').forEach(function(form) {
+form.addEventListener('submit', function() {
+var hasPassword = form.querySelector('input[type="password"]');
+var searchInput = form.querySelector('input[type="search"], input[name*="search"], input[name*="q"], input[placeholder*="Search" i]');
+if (hasPassword) {
+triggerScReaction('🔐', 'Logging In...', 'Verifying your GNDEC SmartCampus account!', '#a855f7');
+} else if (searchInput && searchInput.value.trim() !== '') {
+triggerScReaction('🧠', 'AI Search Activated!', 'Looking for "' + searchInput.value.trim() + '" across campus...', '#38bdf8');
+}
+});
+});
+});
+
 
 
 
