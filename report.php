@@ -1,139 +1,7 @@
-<?php
-require_once 'config.php';
-require_once 'functions.php';
-require_once 'location_intelligence.php';
-
-require_login();
-
-$errors = [];
-$type = $_GET['type'] ?? ($_POST['item_type'] ?? 'lost');
-if (!in_array($type, ['lost', 'found'], true)) $type = 'lost';
-
-$categories = ['Electronics', 'Books & Notes', 'ID Card', 'Keys', 'Wallet / Purse', 'Clothing', 'Accessories', 'Other'];
-$campusLocations = ['Main Block', 'Library', 'Canteen', 'Parking Area', 'Computer Lab', 'Classroom', 'Playground', 'Auditorium'];
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    verify_csrf();
-
-    $type = $_POST['item_type'] ?? 'lost';
-    $title = trim($_POST['title'] ?? '');
-    $category = $_POST['category'] ?? '';
-    $description = trim($_POST['description'] ?? '');
-    $secret_question = trim($_POST['secret_question'] ?? '');
-    $secret_answer_hint = trim($_POST['secret_answer_hint'] ?? '');
-    $location = trim($_POST['location'] ?? '');
-    $event_date = $_POST['event_date'] ?? '';
-
-    if (!in_array($type, ['lost', 'found'], true)) $errors[] = 'Invalid report type.';
-    if ($title === '' || strlen($title) > 120) $errors[] = 'Enter an item title (max 120 chars).';
-    if (!in_array($category, $categories, true)) $errors[] = 'Choose a valid category.';
-    if ($description === '' || strlen($description) > 3000) $errors[] = 'Enter a description.';
-    if ($type === 'found' && ($secret_question === '' || $secret_answer_hint === '')) {
-        $errors[] = 'For found items, both Secret Question and Expected Answer are required for ownership verification.';
-    }
-    if ($location === '' || strlen($location) > 180) $errors[] = 'Enter a valid campus location.';
-    if ($event_date === '') $errors[] = 'Select the date.';
-
-    $image_data = null;
-    if (isset($_FILES['photo']) && $_FILES['photo']['error'] !== UPLOAD_ERR_NO_FILE) {
-        if ($_FILES['photo']['error'] !== UPLOAD_ERR_OK) {
-            $errors[] = 'Image upload failed.';
-        } elseif ($_FILES['photo']['size'] > 2 * 1024 * 1024) {
-            $errors[] = 'Image must be 2 MB or smaller.';
-        } else {
-            $finfo = new finfo(FILEINFO_MIME_TYPE);
-            $mime = $finfo->file($_FILES['photo']['tmp_name']);
-            $allowed = ['image/jpeg', 'image/png', 'image/webp'];
-            if (!in_array($mime, $allowed, true)) {
-                $errors[] = 'Only JPG, PNG or WEBP images allowed.';
-            } else {
-                $raw = file_get_contents($_FILES['photo']['tmp_name']);
-                $image_data = 'data:' . $mime . ';base64,' . base64_encode($raw);
-            }
-        }
-    }
-
-    if (!$errors) {
-        $uid = current_user_id();
-
-        // Prevent duplicate submit within 60 seconds
-        $dup = $conn->prepare("SELECT id FROM items WHERE user_id = ? AND item_type = ? AND title = ? AND event_date = ? AND created_at >= (NOW() - INTERVAL 1 MINUTE) LIMIT 1");
-        $dup->bind_param('isss', $uid, $type, $title, $event_date);
-        $dup->execute();
-        $existing = $dup->get_result()->fetch_assoc();
-        $dup->close();
-
-        if ($existing) {
-            set_flash('Your item report has already been submitted.');
-            redirect('item.php?id=' . (int)$existing['id']);
-        }
-
-        if ($type !== 'found') {
-            $secret_question = null;
-            $secret_answer_hint = null;
-        }
-
-        $stmt = $conn->prepare('INSERT INTO items (user_id, item_type, title, category, description, secret_question, secret_answer_hint, location, event_date, image_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-        $stmt->bind_param('isssssssss', $uid, $type, $title, $category, $description, $secret_question, $secret_answer_hint, $location, $event_date, $image_data);
-
-        if (!$stmt->execute()) {
-            $errors[] = 'Could not submit your report.';
-        } else {
-            $newItemId = $conn->insert_id;
-            $stmt->close();
-
-            $oppositeType = ($type === 'lost') ? 'found' : 'lost';
-            $matchQuery = $conn->prepare("SELECT id, user_id, title, category, location, event_date FROM items WHERE item_type = ? AND category = ? AND status = 'active' AND id != ? AND user_id != ? LIMIT 100");
-            $matchQuery->bind_param('ssii', $oppositeType, $category, $newItemId, $uid);
-            $matchQuery->execute();
-            $matchResults = $matchQuery->get_result();
-
-            $alertQuery = $conn->prepare("INSERT IGNORE INTO match_alerts (user_id, item_id, matched_item_id, match_score, message) VALUES (?, ?, ?, ?, ?)");
-
-            while ($candidate = $matchResults->fetch_assoc()) {
-                $score = 0;
-                similar_text(strtolower($title), strtolower($candidate['title']), $similarity);
-                $score += ($similarity / 100) * 60;
-                $score += calculateLocationScore($location, $candidate['location']);
-
-                $timeScore = 0;
-                try {
-                    $daysDiff = abs((new DateTime($event_date))->diff(new DateTime($candidate['event_date']))->days);
-                    if ($daysDiff == 0) $timeScore = 15;
-                    elseif ($daysDiff <= 1) $timeScore = 14;
-                    elseif ($daysDiff <= 3) $timeScore = 12;
-                    elseif ($daysDiff <= 7) $timeScore = 9;
-                    elseif ($daysDiff <= 14) $timeScore = 5;
-                    elseif ($daysDiff <= 30) $timeScore = 2;
-                } catch (Exception $e) {
-                    $timeScore = 0;
-                }
-
-                $matchScore = min(100, round($score + $timeScore));
-                if ($matchScore >= 30) {
-                    $cId = (int)$candidate['id'];
-                    $cUid = (int)$candidate['user_id'];
-                    $m1 = 'A possible matching item was found! Match Score: ' . $matchScore . '%';
-                    $alertQuery->bind_param('iiiis', $uid, $newItemId, $cId, $matchScore, $m1);
-                    $alertQuery->execute();
-
-                    $m2 = 'A new report matches your item! Match Score: ' . $matchScore . '%';
-                    $alertQuery->bind_param('iiiis', $cUid, $cId, $newItemId, $matchScore, $m2);
-                    $alertQuery->execute();
-                }
-            }
-            $alertQuery->close();
-            $matchQuery->close();
-
-            set_flash('Your item report has been submitted.');
-            redirect('item.php?id=' . $newItemId);
-        }
-    }
-}
-
-$page_title = 'Report an Item';
-require 'header.php';
-?>
+<style>
+input[type="date"] { color-scheme: dark; cursor: pointer; }
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; opacity: 0.95; }
+</style>
 
 <div class="form-wrap wide">
     <div class="form-card">
@@ -199,7 +67,23 @@ require 'header.php';
                 </label>
 
                 <label>
-                    Date
+                    📅 Date
                     <input type="date" name="event_date" required max="<?= date('Y-m-d') ?>" value="<?= e($_POST['event_date'] ?? date('Y-m-d')) ?>">
                 </label>
+            </div>
+
+            <label>
+                📷 Upload Photo (JPG, PNG, WEBP — max 2 MB)
+                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+            </label>
+
+            <button type="submit" class="btn" style="width:100%;margin-top:12px;">
+                🚀 Submit Item Report
+            </button>
+        </form>
+    </div>
+</div>
+
+<?php require 'footer.php'; ?>
+
 
