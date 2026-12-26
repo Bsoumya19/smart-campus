@@ -135,7 +135,7 @@ function startScMic() {
 }
 </script>
 
-<!-- ====== NAYA REACTION ADD-ON (Purane code se bilkul alag) ====== -->
+<!-- ====== SMARTCAMPUS LIVE REACTION ADD-ON ====== -->
 <div id="scToastBox" style="position:fixed;top:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px;pointer-events:none;"></div>
 
 <style>
@@ -153,13 +153,26 @@ function startScMic() {
 <script>
 function triggerScReaction(emoji, title, subtitle, color) {
   var box = document.getElementById('scToastBox');
+  if (!box) return;
+
   var toast = document.createElement('div');
   toast.style.cssText = 'background:rgba(15,23,42,0.95);border-left:4px solid ' + (color || '#38bdf8') +
     ';border-radius:14px;padding:12px 16px;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,0.6);' +
     'display:flex;align-items:center;gap:12px;min-width:260px;max-width:340px;animation:slideInToast 0.35s ease;';
-toast.innerHTML = '' + emoji + '' +
-'' + title + '' +
-'' + subtitle + '';
+  var icon = document.createElement('span');
+icon.textContent = emoji;
+icon.style.fontSize = '26px';
+var textWrap = document.createElement('div');
+var tEl = document.createElement('div');
+tEl.textContent = title;
+tEl.style.cssText = 'font-weight:700;font-size:13.5px;color:#f8fafc;';
+var sEl = document.createElement('div');
+sEl.textContent = subtitle;
+sEl.style.cssText = 'font-size:12px;color:#94a3b8;margin-top:2px;';
+textWrap.appendChild(tEl);
+textWrap.appendChild(sEl);
+toast.appendChild(icon);
+toast.appendChild(textWrap);
 box.appendChild(toast);
 var botBtn = document.getElementById('scBotBtn');
 if (botBtn) {
@@ -182,33 +195,37 @@ setTimeout(function() { toast.remove(); }, 400);
 }
 document.addEventListener('DOMContentLoaded', function() {
 var params = new URLSearchParams(window.location.search);
-// 1) Login ke baad Welcome Reaction
-if (params.get('login') === 'success' || params.get('welcome') === '1') {
+if (sessionStorage.getItem('sc_just_logged_in') === '1' || params.get('login') === 'success') {
+sessionStorage.removeItem('sc_just_logged_in');
 triggerScReaction('🎉', 'Welcome Back to SmartCampus!', 'AI Matching & Campus Radar are live for you.', '#22c55e');
 }
-// 2) Lost / Found Search ke baad Reaction
-var searchQuery = params.get('search') || params.get('q') || params.get('keyword');
+var savedSearch = sessionStorage.getItem('sc_last_search');
+var searchQuery = params.get('search') || params.get('q') || params.get('keyword') || savedSearch;
 var itemType = params.get('type') || params.get('status');
 if (searchQuery) {
+sessionStorage.removeItem('sc_last_search');
 triggerScReaction('🔍', 'Scanning Campus Database...', 'AI checking matches for "' + searchQuery + '"', '#38bdf8');
 } else if (itemType && itemType.toLowerCase() === 'lost') {
 triggerScReaction('😟', 'Viewing Lost Items', 'Hope we find it soon! Check AI Smart Matches.', '#f59e0b');
 } else if (itemType && itemType.toLowerCase() === 'found') {
 triggerScReaction('🙌', 'Viewing Found Items', 'Found something yours? Verify with Secret Question!', '#10b981');
 }
-// 3) Login ya Search Form Submit karte hi turant Reaction
 document.querySelectorAll('form').forEach(function(form) {
 form.addEventListener('submit', function() {
 var hasPassword = form.querySelector('input[type="password"]');
 var searchInput = form.querySelector('input[type="search"], input[name*="search"], input[name*="q"], input[placeholder*="Search" i]');
 if (hasPassword) {
+sessionStorage.setItem('sc_just_logged_in', '1');
 triggerScReaction('🔐', 'Logging In...', 'Verifying your GNDEC SmartCampus account!', '#a855f7');
 } else if (searchInput && searchInput.value.trim() !== '') {
+sessionStorage.setItem('sc_last_search', searchInput.value.trim());
 triggerScReaction('🧠', 'AI Search Activated!', 'Looking for "' + searchInput.value.trim() + '" across campus...', '#38bdf8');
 }
 });
 });
 });
+
+
 
 
 
