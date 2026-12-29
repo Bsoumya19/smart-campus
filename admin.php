@@ -25,63 +25,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute();
             set_flash('Item status updated.');
         }
-    } elseif ($action === 'claim_status') {
-        $claim_id = (int)($_POST['claim_id'] ?? 0);
-        $status = $_POST['status'] ?? '';
-        if ($claim_id > 0 && in_array($status, ['approved', 'rejected'], true)) {
-            $conn->begin_transaction();
-            try {
-                $otp = ($status === 'approved') ? (string)random_int(1000, 9999) : null;
-                $stmt = $conn->prepare("UPDATE claims SET status = ?, handover_otp = ? WHERE id = ?");
-                $stmt->bind_param('ssi', $status, $otp, $claim_id);
-                $stmt->execute();
-
-                if ($status === 'approved') {
-                    $rej = $conn->prepare("UPDATE claims c1 JOIN claims c2 ON c1.item_id = c2.item_id SET c1.status = 'rejected' WHERE c2.id = ? AND c1.id != ? AND c1.status = 'pending'");
-                    $rej->bind_param('ii', $claim_id, $claim_id);
-                    $rej->execute();
-
-                    $notif = $conn->prepare("INSERT INTO return_notifications (item_id, message, is_read, created_at) SELECT c.item_id, CONCAT('Claim approved for: ', i.title, '. Ready for OTP handover.'), 0, NOW() FROM claims c JOIN items i ON i.id = c.item_id WHERE c.id = ?");
-                    $notif->bind_param('i', $claim_id);
-                    $notif->execute();
-                }
-                $conn->commit();
-                set_flash('Claim updated.' . ($otp ? ' Handover OTP: ' . $otp : ''));
-            } catch (Throwable $e) {
-                $conn->rollback();
-                set_flash('Claim update failed.', 'error');
-            }
-        }
-    } elseif ($action === 'verify_otp') {
-        $claim_id = (int)($_POST['claim_id'] ?? 0);
-        $entered_otp = trim($_POST['entered_otp'] ?? '');
-        if ($claim_id > 0 && $entered_otp !== '') {
-            $stmt = $conn->prepare("SELECT item_id, handover_otp FROM claims WHERE id = ? AND status = 'approved'");
-            $stmt->bind_param('i', $claim_id);
-            $stmt->execute();
-            $cData = $stmt->get_result()->fetch_assoc();
-
-            if ($cData && $cData['handover_otp'] === $entered_otp) {
-                $conn->begin_transaction();
-                try {
-                    $u1 = $conn->prepare("UPDATE items SET status = 'returned' WHERE id = ?");
-                    $u1->bind_param('i', $cData['item_id']);
-                    $u1->execute();
-
-                    $u2 = $conn->prepare("UPDATE claims SET handover_otp = 'VERIFIED' WHERE id = ?");
-                    $u2->bind_param('i', $claim_id);
-                    $u2->execute();
-
-                    $conn->commit();
-                    set_flash('OTP Verified! Handover complete.');
-                } catch (Throwable $e) {
-                    $conn->rollback();
-                    set_flash('Handover error.', 'error');
-                }
-            } else {
-                set_flash('Invalid OTP!', 'error');
-            }
-        }
     }
     redirect('admin.php');
 }
@@ -89,11 +32,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $totalItems = (int)$conn->query("SELECT COUNT(*) AS c FROM items")->fetch_assoc()['c'];
 $pendingCount = (int)$conn->query("SELECT COUNT(*) AS c FROM items WHERE approval_status = 'pending'")->fetch_assoc()['c'];
 $returnedCount = (int)$conn->query("SELECT COUNT(*) AS c FROM items WHERE status = 'returned'")->fetch_assoc()['c'];
-$hotRes = $conn->query("SELECT location, COUNT(*) AS cnt FROM items GROUP BY location ORDER BY cnt DESC LIMIT 1");
-$topHotspot = ($hotRes && $hotRes->num_rows > 0) ? $hotRes->fetch_assoc()['location'] : 'N/A';
 
 $pending = $conn->query("SELECT i.id, i.title, i.item_type, i.category, i.description, i.secret_question, i.location, i.event_date, u.name AS reporter FROM items i JOIN users u ON u.id = i.user_id WHERE i.approval_status = 'pending' ORDER BY i.created_at DESC");
-$items = $conn->query("SELECT i.id, i.title, i.item_type, i.status, i.approval_status, u.name AS reporter FROM items i JOIN users u ON u.id = i.user_id ORDER BY i.created_at DESC");
 $claims = $conn->query("SELECT c.id, c.message, c.secret_answer, c.attempt_count, c.match_percentage, c.handover_otp, c.status, i.title, i.secret_question, i.secret_answer_hint, u.name AS claimant FROM claims c JOIN items i ON i.id = c.item_id JOIN users u ON u.id = c.claimant_id ORDER BY c.created_at DESC");
 
 $page_title = 'Admin Dashboard';
@@ -110,13 +50,16 @@ require 'header.php';
 
 <div class="page-heading">
     <div><p class="eyebrow">Administration</p><h1>Admin Dashboard</h1></div>
-    <a class="btn" href="report.php?type=found">+ Log Found Item</a>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn secondary" href="admin_claims.php">🛡️ Open Claim &amp; OTP Panel</a>
+        <a class="btn" href="report.php?type=found">+ Log Found Item</a>
+    </div>
 </div>
 
 <div class="grid three stats" style="margin-bottom: 30px;">
     <div class="stat"><span>Total Reports</span><strong><?= $totalItems ?></strong></div>
     <div class="stat"><span>Pending Approvals</span><strong><?= $pendingCount ?></strong></div>
-    <div class="stat"><span>Returned / Top Hotspot</span><strong><?= $returnedCount ?> Returned · <?= e($topHotspot) ?></strong></div>
+    <div class="stat"><span>Returned Items</span><strong><?= $returnedCount ?></strong></div>
 </div>
 
 <h2>Pending Item Reports</h2>
@@ -142,7 +85,7 @@ require 'header.php';
 
 <h2 class="section-gap">Claim Requests & Ownership Verification</h2>
 <?php if ($claims->num_rows > 0) { ?>
-<div class="table-wrap"><table><thead><tr><th>Item / Claimant</th><th>Verification & Auto-Match</th><th>Status</th><th>Action / OTP</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Item / Claimant</th><th>Verification & Auto-Match</th><th>Status</th></tr></thead><tbody>
 <?php while ($c = $claims->fetch_assoc()) { ?>
 <tr>
     <td><strong><?= e($c['title']) ?></strong><br><?= e($c['claimant']) ?><br><small>Attempts: <?= (int)$c['attempt_count'] ?>/2</small></td>
@@ -154,26 +97,7 @@ require 'header.php';
         <?php } ?>
         <small><strong>Proof:</strong> <?= e($c['message']) ?></small>
     </td>
-    <td><?= e(ucfirst($c['status'])) ?><?= ($c['status'] === 'approved' && $c['handover_otp'] === 'VERIFIED') ? '<br><strong>Handover Done</strong>' : '' ?></td>
-    <td>
-        <?php if ($c['status'] === 'pending') { ?>
-            <form method="post" class="admin-action-form">
-                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                <input type="hidden" name="action" value="claim_status">
-                <input type="hidden" name="claim_id" value="<?= (int)$c['id'] ?>">
-                <button type="submit" name="status" value="approved" class="approve-btn">Approve</button>
-                <button type="submit" name="status" value="rejected" class="reject-btn">Reject</button>
-            </form>
-        <?php } elseif ($c['status'] === 'approved' && $c['handover_otp'] !== 'VERIFIED') { ?>
-            <form method="post" class="admin-action-form">
-                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                <input type="hidden" name="action" value="verify_otp">
-                                <input type="hidden" name="claim_id" value="<?= (int)$c['id'] ?>">
-                <input type="text" name="entered_otp" placeholder="Enter OTP" required>
-                <button type="submit" class="save-btn">Verify OTP</button>
-            </form>
-        <?php } ?>
-    </td>
+    <td><?= e(ucfirst($c['status'])) ?><?= ($c['status'] === 'approved' && ($c['handover_otp'] === 'VERIFIED' || $c['handover_otp'] === 'DONE')) ? '<br><strong>Handover Done</strong>' : '' ?></td>
 </tr>
 <?php } ?>
 </tbody>
@@ -184,4 +108,5 @@ require 'header.php';
 <?php } ?>
 
 <?php require 'footer.php'; ?>
+
 
