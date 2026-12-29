@@ -44,7 +44,8 @@ try {
         $stmt->bind_param("si", $otp, $claim_id);
         $stmt->execute();
 
-        set_flash('Claim approved! 4-digit Handover OTP generated: ' . $otp);
+        // OTP Admin ko nahi dikhega — sirf student ke dashboard par jayega
+        set_flash('✅ Claim Approved! 4-digit OTP generated & sent privately to the student.');
     } else {
         $stmt = $conn->prepare("UPDATE claims SET status = 'rejected' WHERE id = ?");
         $stmt->bind_param("i", $claim_id);
@@ -61,5 +62,6 @@ try {
     set_flash($e->getMessage(), 'error');
     redirect('admin_claims.php');
 }
+
 
 
