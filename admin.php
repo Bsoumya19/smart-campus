@@ -25,6 +25,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute();
             set_flash('Item status updated.');
         }
+    } elseif ($action === 'delete_item') {
+        $item_id = (int)($_POST['item_id'] ?? 0);
+        if ($item_id > 0) {
+            $conn->begin_transaction();
+            try {
+                // 1. Pehle item ki image ka naam nikalein (agar column मौजूद hai)
+                $imgStmt = $conn->prepare("SELECT image_path FROM items WHERE id = ?");
+                if ($imgStmt) {
+                    $imgStmt->bind_param('i', $item_id);
+                    $imgStmt->execute();
+                    $imgRow = $imgStmt->get_result()->fetch_assoc();
+                    if (!empty($imgRow['image_path']) && file_exists($imgRow['image_path'])) {
+                        @unlink($imgRow['image_path']);
+                    }
+                }
+
+                // 2. Foreign key error se bachne ke liye pehle is item ke claims delete karein
+                $delClaims = $conn->prepare("DELETE FROM claims WHERE item_id = ?");
+                $delClaims->bind_param('i', $item_id);
+                $delClaims->execute();
+
+                // 3. Ab item ko permanently delete karein
+                $delItem = $conn->prepare("DELETE FROM items WHERE id = ?");
+                $delItem->bind_param('i', $item_id);
+                $delItem->execute();
+
+                $conn->commit();
+                set_flash($delItem->affected_rows > 0 ? '🗑️ Item permanently deleted.' : 'Item not found.', $delItem->affected_rows > 0 ? 'success' : 'error');
+            } catch (Throwable $e) {
+                $conn->rollback();
+                set_flash('Delete failed: ' . $e->getMessage(), 'error');
+            }
+        }
     }
     redirect('admin.php');
 }
@@ -35,6 +68,7 @@ $returnedCount = (int)$conn->query("SELECT COUNT(*) AS c FROM items WHERE status
 
 $pending = $conn->query("SELECT i.id, i.title, i.item_type, i.category, i.description, i.secret_question, i.location, i.event_date, u.name AS reporter FROM items i JOIN users u ON u.id = i.user_id WHERE i.approval_status = 'pending' ORDER BY i.created_at DESC");
 $claims = $conn->query("SELECT c.id, c.message, c.secret_answer, c.attempt_count, c.match_percentage, c.handover_otp, c.status, i.title, i.secret_question, i.secret_answer_hint, u.name AS claimant FROM claims c JOIN items i ON i.id = c.item_id JOIN users u ON u.id = c.claimant_id ORDER BY c.created_at DESC");
+$allItems = $conn->query("SELECT i.id, i.title, i.item_type, i.category, i.location, i.approval_status, i.status, i.created_at, u.name AS reporter FROM items i JOIN users u ON u.id = i.user_id ORDER BY i.created_at DESC");
 
 $page_title = 'Admin Dashboard';
 require 'header.php';
@@ -43,7 +77,8 @@ require 'header.php';
 .admin-action-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .admin-action-form button { display: inline-block !important; padding: 9px 16px; border: none; border-radius: 6px; color: white; cursor: pointer; font-weight: bold; }
 .approve-btn { background: #16a34a; }
-.reject-btn { background: #dc2626; }
+.reject-btn, .delete-btn { background: #dc2626; }
+.delete-btn:hover { background: #b91c1c; }
 .save-btn { background: #2563eb; }
 .admin-action-form select, .admin-action-form input[type="text"] { padding: 8px; border-radius: 6px; border: 1px solid #ccc; }
 </style>
@@ -107,6 +142,33 @@ require 'header.php';
     <div class="empty">No claim requests found.</div>
 <?php } ?>
 
+<h2 class="section-gap">All Hosted Items (Manage &amp; Delete)</h2>
+<?php if ($allItems && $allItems->num_rows > 0) { ?>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Item</th><th>Reporter</th><th>Type</th><th>Approval</th><th>Status</th><th>Action</th></tr></thead><tbody>
+<?php while ($item = $allItems->fetch_assoc()) { ?>
+<tr>
+    <td>#<?= (int)$item['id'] ?></td>
+    <td><strong><?= e($item['title']) ?></strong><br><small><?= e($item['category']) ?> • <?= e($item['location']) ?></small></td>
+    <td><?= e($item['reporter']) ?></td>
+    <td><?= e(strtoupper($item['item_type'])) ?></td>
+    <td><?= e(ucfirst($item['approval_status'])) ?></td>
+    <td><?= e(ucfirst($item['status'])) ?></td>
+    <td>
+        <form method="post" class="admin-action-form" onsubmit="return confirm('Kya aap sach mein is item ko permanently delete karna chahte hain?');">
+            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+            <input type="hidden" name="action" value="delete_item">
+            <input type="hidden" name="item_id" value="<?= (int)$item['id'] ?>">
+            <button type="submit" class="delete-btn">🗑️ Delete</button>
+        </form>
+    </td>
+</tr>
+<?php } ?>
+</tbody></table></div>
+<?php } else { ?>
+    <div class="empty">No hosted items found.</div>
+<?php } ?>
+
 <?php require 'footer.php'; ?>
+
 
 
